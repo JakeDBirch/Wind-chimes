@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the app icon: a wind chime seen from the side, as a silhouette.
 
-A hook, a top plate, five tubes of uneven length on short cords, the striker
+A top plate, five tubes of uneven length on short cords, the striker
 on the centre cord and the wind sail under it, hanging still. Drawn at four times the size and scaled down.
 
     python3 scripts/make_icon.py
@@ -61,7 +61,7 @@ def striker(d, x, y, length):
     # the wind sail: a leaf on the end of the cord
     w, h = 54, 128
     ty = y + length
-    d.polygon([(s(x), s(ty - 6)), (s(x + w), s(ty + h * 0.55)), (s(x), s(ty + h)), (s(x - w), s(ty + h * 0.55))], fill=INK)
+    d.polygon([(s(x), s(ty - 6)), (s(x + w), s(ty + h * 0.55)), (s(x), s(ty + h * 0.55)), (s(x - w), s(ty + h * 0.55))], fill=INK)
     d.ellipse([s(x - w), s(ty + h * 0.55 - w), s(x + w), s(ty + h * 0.55 + w)], fill=INK)
 
 
@@ -69,11 +69,6 @@ def main():
     img = background().convert('RGBA')
     layer = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-
-    # hook and the cords down to the plate
-    d.ellipse([s(482), s(62), s(542), s(122)], outline=INK, width=s(13))
-    for x in (318, 706):
-        d.line([(s(512), s(120)), (s(x), s(220))], fill=INK, width=s(9))
     # the plate, seen edge on
     plate_y = 238
     d.rounded_rectangle([s(248), s(plate_y - 24), s(776), s(plate_y + 24)], radius=s(24), fill=INK)
@@ -83,15 +78,7 @@ def main():
         hanging(layer, (x, plate_y + 10), length, angle, tube())
     hanging(layer, (512, plate_y + 240), 295, 0, striker)
 
-    # a faint shadow under the silhouette for depth
-    shadow = Image.new('RGBA', (N, N), (0, 0, 0, 0))
-    shadow.paste((20, 60, 44, 70), mask=layer.split()[3])
-    shadow = shadow.filter(ImageFilter.GaussianBlur(s(10)))
-    off = Image.new('RGBA', (N, N), (0, 0, 0, 0))
-    drop = s(34)             # the drawing sits a little low of centre, so the hook has air above it
-    off.alpha_composite(shadow, (s(6), s(12) + drop))
-    img.alpha_composite(off)
-    img.alpha_composite(layer, (0, drop))
+    img.alpha_composite(layer, (0, s(-45)))   # centred
     img.convert('RGB').resize((1024, 1024), Image.LANCZOS).save(OUT)
     print('wrote', os.path.normpath(OUT))
 
