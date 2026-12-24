@@ -79,9 +79,9 @@ def main():
     d.rounded_rectangle([s(248), s(plate_y - 24), s(776), s(plate_y + 24)], radius=s(24), fill=INK)
 
     # tubes: (x, length, swing in degrees)
-    for x, length, angle in ((304, 440, 0), (408, 350, 0), (512, 220, 0), (616, 390, 0), (720, 490, 0)):
+    for x, length, angle in ((304, 480, 0), (408, 290, 0), (512, 190, 0), (616, 380, 0), (720, 550, 0)):
         hanging(layer, (x, plate_y + 10), length, angle, tube())
-    hanging(layer, (512, plate_y + 270), 265, 0, striker)
+    hanging(layer, (512, plate_y + 240), 295, 0, striker)
 
     # a faint shadow under the silhouette for depth
     shadow = Image.new('RGBA', (N, N), (0, 0, 0, 0))
