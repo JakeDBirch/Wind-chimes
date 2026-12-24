@@ -6,18 +6,17 @@ on the centre cord and the wind sail under it, hanging still. Drawn at four time
 
     python3 scripts/make_icon.py
 """
-import math
 import os
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 S = 4                       # supersampling
 N = 1024 * S
 OUT = os.path.join(os.path.dirname(__file__), '..', 'ios', 'App', 'App',
                    'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon-512@2x.png')
 
-INK = (38, 92, 66)          # the silhouette, the app's deep green
+INK = (20, 66, 46)          # the silhouette, the app's deep green
 AMBER = (240, 176, 62)      # the striker, the colour of a struck chime on screen
-TOP, BOTTOM = (214, 234, 222), (150, 196, 172)
+GROUND = (216, 236, 225)   # one flat pale green
 
 
 def s(v):
@@ -25,16 +24,7 @@ def s(v):
 
 
 def background():
-    img = Image.new('RGB', (N, N))
-    px = ImageDraw.Draw(img)
-    for y in range(N):
-        t = y / (N - 1)
-        px.line([(0, y), (N, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)))
-    # a soft light behind the chimes
-    glow = Image.new('L', (N, N), 0)
-    ImageDraw.Draw(glow).ellipse([s(160), s(180), s(864), s(884)], fill=90)
-    glow = glow.filter(ImageFilter.GaussianBlur(s(110)))
-    return Image.composite(Image.new('RGB', (N, N), (236, 246, 240)), img, glow)
+    return Image.new('RGB', (N, N), GROUND)
 
 
 def hanging(layer, top_xy, length, angle, draw_fn):
@@ -49,7 +39,7 @@ def tube(width=64, cord=46):
     def draw(d, x, y, length):
         d.line([(s(x), s(y)), (s(x), s(y + cord))], fill=INK, width=s(7))
         d.rounded_rectangle([s(x - width / 2), s(y + cord), s(x + width / 2), s(y + cord + length)],
-                            radius=s(width / 2), fill=INK)
+                            radius=s(16), fill=INK)
     return draw
 
 
@@ -71,7 +61,7 @@ def main():
     d = ImageDraw.Draw(layer)
     # the plate, seen edge on
     plate_y = 238
-    d.rounded_rectangle([s(248), s(plate_y - 24), s(776), s(plate_y + 24)], radius=s(24), fill=INK)
+    d.rounded_rectangle([s(248), s(plate_y - 24), s(776), s(plate_y + 24)], radius=s(12), fill=INK)
 
     # tubes: (x, length, swing in degrees)
     for x, length, angle in ((304, 480, 0), (408, 290, 0), (512, 190, 0), (616, 380, 0), (720, 550, 0)):
