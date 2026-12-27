@@ -16,6 +16,7 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'ios', 'App', 'App',
 
 INK = (20, 66, 46)          # the silhouette, the app's deep green
 AMBER = (240, 176, 62)      # the striker, the colour of a struck chime on screen
+SCALE = 1.2                 # how large the drawing sits in the square
 GROUND = (216, 236, 225)   # one flat pale green
 
 
@@ -68,7 +69,10 @@ def main():
         hanging(layer, (x, plate_y + 10), length, angle, tube())
     hanging(layer, (512, plate_y + 240), 295, 0, striker)
 
-    img.alpha_composite(layer, (0, s(-45)))   # centred
+    # crop to the drawing, enlarge it, and set it in the middle of the square
+    art = layer.crop(layer.getbbox())
+    art = art.resize((round(art.width * SCALE), round(art.height * SCALE)), Image.LANCZOS)
+    img.alpha_composite(art, ((N - art.width) // 2, (N - art.height) // 2))
     img.convert('RGB').resize((1024, 1024), Image.LANCZOS).save(OUT)
     print('wrote', os.path.normpath(OUT))
 
