@@ -739,7 +739,7 @@ SHOP.forEach(function(c) { shop[c.key] = 100; });
 // fast), which progression, and whether the chords come in turn or shuffled.
 var CHORD_SECONDS = 20;
 function chordSeconds() { return CHORD_SECONDS / Math.pow(3, (chords.speed - 100) / 100); }
-var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Rimsky-Korsakov', 'Debussy', 'Mahler', 'Stravinsky', 'Gershwin', 'Coltrane', 'Wilson', 'Cologne'];
+var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Rimsky-Korsakov', 'Debussy', 'Mahler', 'Stravinsky', 'Gershwin', 'Coltrane', 'Wilson', 'Jarrett'];
 var CHORD_ORDERS = ['In turn', 'Shuffled'];
 var chords = { speed: 100, set: 0, shuffle: false };
 
@@ -752,7 +752,8 @@ function loadShop() {
       var ch = v.chords;
       if (ch && typeof ch === 'object') {
         if (isNum(ch.speed)) chords.speed = clamp(ch.speed, 0, 200);
-        var si = CHORD_SETS.indexOf(ch.setName); if (si >= 0) chords.set = si;
+        var si = CHORD_SETS.indexOf(ch.setName === 'Cologne' ? 'Jarrett' : ch.setName); // Jarrett was once labeled Cologne
+        if (si >= 0) chords.set = si;
         chords.shuffle = !!ch.shuffle;
       }
     }
