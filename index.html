@@ -45,8 +45,8 @@ html, body { background: var(--bg); color: var(--text); font-family: ui-rounded,
 .hud { position: fixed; left: 0; right: 0; top: calc(44px + env(safe-area-inset-top)); text-align: center; font-size: 26px; font-weight: 700; letter-spacing: 0.02em; color: var(--hud); opacity: 0; transition: opacity 0.6s; pointer-events: none; text-shadow: var(--hud-shadow); }
 .hud.show { opacity: 1; transition: opacity 0.12s; }
 .hud.sub { top: calc(82px + env(safe-area-inset-top)); font-size: 19px; letter-spacing: 0.02em; color: var(--hud-sub); }
-html.keys-open .hud { top: calc(154px + env(safe-area-inset-top)); }
-html.keys-open .hud.sub { top: calc(192px + env(safe-area-inset-top)); }
+html.keys-open .hud { top: calc(180px + env(safe-area-inset-top)); }
+html.keys-open .hud.sub { top: calc(218px + env(safe-area-inset-top)); }
 /* The icon row along the bottom: help and sleep on the left, settings, theme and wind on
    the right. It dims a few seconds after the last touch; any touch brings it back. */
 #chrome { position: fixed; inset: 0; pointer-events: none; transition: opacity 1.4s; }
@@ -112,14 +112,17 @@ html:not([data-theme="dark"]) #theme-btn .moon { display: block; }
 .padrow .padlabel { font-size: 14px; font-weight: 700; color: var(--key-text); }
 .padrow .dslider { flex: 1; width: auto; min-width: 0; margin: 0; }
 .padrow .pad { height: 32px; padding: 0 12px; flex: none; }
-html.pads-open .hud { top: calc(202px + env(safe-area-inset-top)); }
-html.pads-open .hud.sub { top: calc(240px + env(safe-area-inset-top)); }
+html.pads-open .hud { top: calc(228px + env(safe-area-inset-top)); }
+html.pads-open .hud.sub { top: calc(266px + env(safe-area-inset-top)); }
 .padbed { height: 104px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; }
 .pad { border-radius: 10px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 14px; outline: none; padding: 0 2px; min-width: 0; white-space: nowrap; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
-/* Both tuck away when left alone; this small grip at the top edge brings them back */
-#top-grip { position: fixed; top: env(safe-area-inset-top); left: 50%; width: 88px; height: 30px; margin-left: -44px; border: none; background: none; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
-#top-grip::after { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; margin: 9px auto 0; background: var(--icon); }
-#top-grip.shown { opacity: 0.3; pointer-events: auto; }
+/* Both tuck away when left alone. This caret at the top edge pulls them down: drag it
+   down to bring them out, and it rides their lower edge, turned over, to push them back. */
+#top-grip { position: fixed; top: env(safe-area-inset-top); left: 50%; width: 96px; height: 36px; margin-left: -48px; border: none; background: none; padding: 0; outline: none; color: var(--icon); -webkit-tap-highlight-color: transparent; touch-action: none; opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.3s cubic-bezier(.2,.8,.2,1); }
+#top-grip svg { display: block; width: 34px; height: 16px; margin: 8px auto 0; transition: transform 0.3s; }
+#top-grip.shown { opacity: 0.4; pointer-events: auto; }
+#top-grip.up svg { transform: rotate(180deg); }
+#top-grip.dragging, #keys.dragging, #pads.dragging { transition: none; }
 .pad.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 14px 2px var(--accent-glow); }
 .key { position: absolute; top: 0; border-radius: 12px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 16px; outline: none; padding: 0; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; height: 104px; }
 .key.black { height: 62px; background: var(--key-black-bg); color: var(--key-black-text); border-color: var(--panel); z-index: 2; align-items: flex-start; padding-top: 7px; padding-bottom: 0; border-radius: 10px; }
@@ -232,7 +235,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   <div class="help-head"><span class="help-title">How to play</span><button class="close" id="help-close">✕</button></div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="48" height="36" rx="6" opacity="0.35"/><path d="M8 28h26"/><path d="M28 21l7 7-7 7"/><circle cx="8" cy="28" r="3.5" fill="currentColor"/></svg>
-    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, with a slider for how fast the chords change and a shuffle button, and the last one a keyboard to pick your own notes. Both tuck away when left alone; tap the small bar at the top to bring them back.</div></div>
+    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, with a slider for how fast the chords change and a shuffle button, and the last one a keyboard to pick your own notes. Both tuck away when left alone; drag the small arrow at the top down to bring them back.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="9" opacity="0.35"/><circle cx="28" cy="28" r="4" opacity="0.35"/><path d="M28 6a22 22 0 1 1-18 9.4"/><path d="M6 10l4 6 6-3"/></svg>
@@ -302,7 +305,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
     <button class="pad" id="chord-shuffle">Shuffle</button>
   </div>
 </div>
-<button id="top-grip" aria-label="Show the notes or progressions"></button>
+<button id="top-grip" aria-label="Pull down the notes or progressions"><svg viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l13 10 13-10"/></svg></button>
 
 <div id="egg">
   <div class="egg-card">
@@ -683,7 +686,8 @@ function changeScale(dir) {
 // ── Note keyboard ─────────────────────────────────────────
 // The keyboard (Custom) and the progression pads (Chord Seq) share the top of the screen.
 // Either one comes down on arriving at its scale, tucks away after a few seconds left
-// alone or at a touch anywhere else, and comes back at a tap on the grip.
+// alone or at a touch anywhere else, and comes back when the caret at the top edge is
+// dragged down. Open, the caret rides the lower edge and pushes it back up.
 var TOP_MS = 5000;
 var _topOpen = false, _topTimer = null;
 function topBar() { var n = SCALES[scaleIndex].name; return n === 'Custom' ? 'keys' : n === 'Chord Seq' ? 'pads' : null; }
@@ -691,9 +695,50 @@ function showKeyboard() {
   var bar = topBar(), open = !!bar && _topOpen;
   document.getElementById('keys').classList.toggle('open', open && bar === 'keys');
   document.getElementById('pads').classList.toggle('open', open && bar === 'pads');
-  document.getElementById('top-grip').classList.toggle('shown', !!bar && !open);
+  var grip = document.getElementById('top-grip');
+  grip.classList.toggle('shown', !!bar);
+  grip.classList.toggle('up', open);
+  grip.style.transform = open ? 'translateY(' + topTravel(bar) + 'px)' : '';
   document.documentElement.classList.toggle('keys-open', open && bar === 'keys'); // these two move the HUD clear
   document.documentElement.classList.toggle('pads-open', open && bar === 'pads');
+}
+// How far the caret travels between closed and open: down to the bar's lower edge
+function topTravel(bar) { return document.getElementById(bar).offsetHeight - parseFloat(getComputedStyle(document.getElementById(bar)).paddingTop) + 4; }
+// Dragging the caret moves the bar with the finger; letting go past a third of the way
+// finishes the move, short of that it springs back. A tap does the whole move.
+function gripDrag() {
+  var grip = document.getElementById('top-grip'), D = null;
+  function place(y) {
+    var el = document.getElementById(D.bar), h = el.offsetHeight;
+    D.pos = clamp(D.from + (y - D.y0), 0, D.travel); // 0 closed … travel open
+    el.style.transform = 'translateY(' + (-h * 1.1 * (1 - D.pos / D.travel)) + 'px)';
+    grip.style.transform = 'translateY(' + D.pos + 'px)';
+  }
+  grip.addEventListener('pointerdown', function(e) {
+    var bar = topBar(); if (!bar) return;
+    e.preventDefault();
+    clearTimeout(_topTimer); _topTimer = null;
+    var travel = topTravel(bar);
+    D = { id: e.pointerId, bar: bar, y0: e.clientY, travel: travel, from: _topOpen ? travel : 0, pos: _topOpen ? travel : 0, moved: 0 };
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    grip.classList.add('dragging'); document.getElementById(bar).classList.add('dragging');
+  });
+  grip.addEventListener('pointermove', function(e) {
+    if (!D || e.pointerId !== D.id) return;
+    D.moved = Math.max(D.moved, Math.abs(e.clientY - D.y0));
+    place(e.clientY);
+  });
+  function end(e) {
+    if (!D || e.pointerId !== D.id) return;
+    var d = D; D = null;
+    grip.classList.remove('dragging'); document.getElementById(d.bar).classList.remove('dragging');
+    document.getElementById(d.bar).style.transform = '';
+    var wasOpen = d.from > 0, third = d.travel / 3;
+    var open = d.moved < 8 ? !wasOpen : wasOpen ? d.pos > d.travel - third : d.pos > third;
+    openTop(open);
+  }
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
 }
 function openTop(on) {
   clearTimeout(_topTimer); _topTimer = null;
@@ -1281,10 +1326,10 @@ window.addEventListener('load', function() {
   document.addEventListener('pointerdown', wakeChrome, true);
   // A touch on the keyboard or pads keeps them down; a touch anywhere else tucks them away
   document.addEventListener('pointerdown', function(e) {
-    if (!_topOpen) return;
+    if (!_topOpen || (e.target.closest && e.target.closest('#top-grip'))) return; // the caret looks after itself
     openTop(!!(e.target.closest && e.target.closest('#keys, #pads')));
   }, true);
-  document.getElementById('top-grip').addEventListener('click', function() { openTop(true); });
+  gripDrag();
   wakeChrome();
   showStatusBar(true);
 
