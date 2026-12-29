@@ -247,6 +247,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
     <div><div class="help-name">Press and hold</div><div class="help-what">A gust of wind for as long as you hold. Slide up for stronger, down for gentler.</div></div>
   </div>
   <div class="help-row">
+    <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="39" r="5" fill="currentColor"/><circle cx="39" cy="17" r="5" fill="currentColor"/><path d="M8 48l-0 -7M8 48l7 0M48 8l0 7M48 8l-7 0" opacity="0.6"/></svg>
+    <div><div class="help-name">Pinch</div><div class="help-what">Spread two fingers to move the chimes and striker apart, pinch to bring them together.</div></div>
+  </div>
+  <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="30" r="10" fill="currentColor" opacity="0.9"/><circle cx="28" cy="30" r="20" opacity="0.3"/><path d="M20 10l3 4M36 10l-3 4" opacity="0.8"/><path d="M28 6v6"/></svg>
     <div><div class="help-name">Double-tap the striker</div><div class="help-what">Choose the sound: metal, or something you record with the mic and keep in your bank.</div></div>
   </div>
@@ -498,7 +502,7 @@ function hud(text, sub, hold) {
 function fmtRegister(r) { r = Math.round(r * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1) + ' oct'; }
 
 // ── Gestures ──────────────────────────────────────────────
-// One pointer at a time. A gesture starts undecided: it becomes a circular drag once the
+// One pointer at a time, but for the pinch. A gesture starts undecided: it becomes a circular drag once the
 // finger's heading has turned enough, a swipe when it starts at the left or right edge
 // of the screen and moves across (or, from anywhere, ends as a straight horizontal
 // stroke), or a tap (short, still). Circling outside the ring sets the register, one
@@ -510,8 +514,30 @@ var _clapperTapAt = 0, _holdTimer = null;
 var HOLD_MS = 380;   // press and hold this long, without moving, for a gust
 var GUST_PX = 240;   // sliding this far up from where the hold began takes the gust from medium to full
 
+// A second finger down turns the gesture into a pinch, which sets the Workshop's Spacing:
+// spread the fingers to move the striker and tubes apart, pinch to bring them together.
+// Doubling the distance between the fingers is as much as PINCH_OCTAVE on the slider.
+var PINCH_OCTAVE = 60;
+function pinchStart(e) {
+  clearTimeout(_holdTimer);
+  if (G.mode === 'gust') gustEnd();
+  G.mode = 'pinch'; G.id2 = e.pointerId; G.x2 = e.clientX; G.y2 = e.clientY;
+  G.d0 = Math.max(20, Math.hypot(G.x2 - G.x, G.y2 - G.y)); G.p0 = shop.spacing;
+}
+function pinchMove(e) {
+  if (e.pointerId === G.id) { G.x = e.clientX; G.y = e.clientY; } else { G.x2 = e.clientX; G.y2 = e.clientY; }
+  var d = Math.max(20, Math.hypot(G.x2 - G.x, G.y2 - G.y));
+  var c = SHOP_BY_KEY.spacing;
+  var p = clamp(Math.round(G.p0 + PINCH_OCTAVE * Math.log(d / G.d0) / Math.LN2), shopMin(c), shopMax(c));
+  if (p !== shop.spacing) { shop.spacing = p; sendShop(); }
+  hud('Spacing', p + '%', 900);
+}
+
 function pointerDown(e) {
-  if (G) return;
+  if (G) {
+    if (G.id2 == null && (G.mode === 'pending' || G.mode === 'gust')) { e.preventDefault(); pinchStart(e); }
+    return;
+  }
   e.preventDefault();
   var x = e.clientX, y = e.clientY;
   clearTimeout(_holdTimer);
@@ -525,6 +551,7 @@ function pointerDown(e) {
 }
 
 function pointerMove(e) {
+  if (G && G.mode === 'pinch' && (e.pointerId === G.id || e.pointerId === G.id2)) { e.preventDefault(); pinchMove(e); return; }
   if (!G || e.pointerId !== G.id) return;
   e.preventDefault();
   var x = e.clientX, y = e.clientY;
@@ -580,6 +607,7 @@ function pointerMove(e) {
 }
 
 function pointerUp(e) {
+  if (G && G.mode === 'pinch' && (e.pointerId === G.id || e.pointerId === G.id2)) { e.preventDefault(); G = null; return; } // either finger lifting ends it
   if (!G || e.pointerId !== G.id) return;
   e.preventDefault();
   var g = G; G = null;
