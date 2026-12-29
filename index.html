@@ -701,12 +701,11 @@ function showWind() {
 // the middle (100). Most are multiplicative, so a step either way is the same change in
 // feel: the value is the default times 3 to the power of the slider's distance from the
 // middle, in hundredths. "inv" flips it, for the swings, which are damping underneath
-// (more swing, less damping). Brightness is linear, since 0 is none at all. `key` names the saved setting, `engine` the engine's own name for it.
+// (more swing, less damping). Brightness is linear, since 0 is none at all. `key` names the saved setting, `engine` the engine's own name for it. `also` lists further engine settings the same slider drives.
 var SHOP = [
-  { key: 'strikerSwing',    engine: 'clapperDamp', name: 'Striker swing',    base: 0.72, inv: true, lo: 'Rigid', hi: 'Free', head: 'Motion' },
-  { key: 'strikerDistance', engine: 'clapperGap',  name: 'Striker distance', base: 7.5,  lo: 'Close', hi: 'Far' },
-  { key: 'chimeSwing',      engine: 'tubeDamp',    name: 'Chime swing',      base: 0.54, inv: true, lo: 'Rigid', hi: 'Free' },
-  { key: 'chimeDistance',   engine: 'gap',         name: 'Chime distance',   base: 10.5, lo: 'Close', hi: 'Far' },
+  // Swing and Spacing each move the striker and the tubes together, by the same factor
+  { key: 'swing',   engine: 'clapperDamp', name: 'Swing',   base: 0.72, inv: true, lo: 'Rigid', hi: 'Free', head: 'Motion', also: [{ engine: 'tubeDamp', base: 0.54 }] },
+  { key: 'spacing', engine: 'clapperGap',  name: 'Spacing', base: 7.5,  lo: 'Close', hi: 'Far', also: [{ engine: 'gap', base: 10.5 }] },
   // Brightness is the level of the ting, the tube's bright first instant, whose other
   // settings (decay, bite, velocity, from-mode) are tuned and live in the engine
   { key: 'ting', name: 'Brightness', base: 0.0006, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
@@ -762,7 +761,11 @@ function loadShop() {
 function saveShop() { try { var v = {}; SHOP.forEach(function(c) { v[c.key] = shop[c.key]; }); v.chords = { speed: chords.speed, set: chords.set, setName: CHORD_SETS[chords.set], shuffle: chords.shuffle }; v.bases = {}; SHOP.forEach(function(c) { v.bases[c.key] = c.base; }); localStorage.setItem('pocketChimesShop', JSON.stringify(v)); } catch (e) {} }
 function sendShop() {
   var values = {}, voice = {};
-  SHOP.forEach(function(c) { (c.voice ? voice : values)[c.engine || c.key] = c.base * shopFactor(c); });
+  SHOP.forEach(function(c) {
+    var into = c.voice ? voice : values, f = shopFactor(c);
+    into[c.engine || c.key] = c.base * f;
+    (c.also || []).forEach(function(o) { into[o.engine] = o.base * f; });
+  });
   values.chordSeconds = chordSeconds();
   values.chordSet = chords.set;
   values.chordShuffle = chords.shuffle ? 1 : 0;
@@ -1454,7 +1457,7 @@ function draw() {
   var dScy = rcy + Math.sin(S.striker[1]) * strikerL;
   c.beginPath(); c.strokeStyle = P.tubeCord; c.lineWidth = 0.8;
   c.moveTo(wx(rcx), wy(rcy)); c.lineTo(wx(dScx), wy(dScy)); c.stroke();
-  var clapperR = Math.max(4, (ringRadius - TUBE_R - (CLAPPER_GAP_MM * shopFactor(SHOP_BY_KEY.strikerDistance) / 1000)) * scale);
+  var clapperR = Math.max(4, (ringRadius - TUBE_R - (CLAPPER_GAP_MM * shopFactor(SHOP_BY_KEY.spacing) / 1000)) * scale);
   c.beginPath(); c.arc(wx(dScx), wy(dScy), clapperR, 0, Math.PI * 2);
   c.fillStyle = P.clapper; c.fill();
   c.strokeStyle = P.clapperEdge; c.lineWidth = 1.5; c.stroke();
