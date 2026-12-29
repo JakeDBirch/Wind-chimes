@@ -19,10 +19,10 @@ Nothing on screen but the chimes, with a scatter of dust that drifts with the wi
 | **Double-tap the striker** | Opens the sound sheet: Metal or Recorded, the recorder (standby, trigger, arm, stop, 10 s cap) and the sample bank |
 | **? icon** (bottom left) | A guide to these gestures. The icon row along the bottom dims a few seconds after the last touch, and the system status bar hides with it; any touch brings both back |
 | **Sleep icon** (bottom left) | A timer that turns the wind off after 15, 30, 60 or 90 minutes; the time left counts down beside it as minutes and seconds |
-| **Wrench icon** (bottom right) | The Workshop, below |
+| **Chimes icon** (bottom right) | The chime sound panel, below |
 | **Sun / moon icon** (bottom right) | Light mode (the default) or dark mode |
 | **Wind icon** (bottom right) | Tap to turn the wind on or off (off at launch; off, the chimes settle and the engine rests). Press and hold to open the wind drawer: **Loudness** (0 is silent), **Strength** and **Constancy** sliders |
-| **Workshop** (the wrench icon) | How the chimes move and sound, each a slider between two plain words with the shipped setting in the middle: **Brightness**, **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
+| **Chime sound** (the chimes icon) | How the chimes sound, each a slider between two plain words with the shipped setting in the middle: **Brightness**, **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
 
 Tassels takes the audio for itself: it pauses whatever else was playing, and another app starting playback (or a call) stops the chimes. After a call they come back on their own; after music, tap the screen.
 
