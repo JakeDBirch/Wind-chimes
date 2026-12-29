@@ -103,6 +103,13 @@ html:not([data-theme="dark"]) #theme-btn .moon { display: block; }
 #keys { position: fixed; left: 0; right: 0; top: 0; height: calc(128px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 0; background: linear-gradient(to bottom, var(--keys-fade), transparent); transform: translateY(-110%); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
 #keys.open { transform: none; }
 .keybed { position: relative; height: 104px; }
+/* The progression pads, in the keyboard's place while the Chord Seq scale is on: one
+   pad a progression, three rows of four, the chosen one lit like a chosen note. */
+#pads { position: fixed; left: 0; right: 0; top: 0; height: calc(128px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 0; background: linear-gradient(to bottom, var(--keys-fade), transparent); transform: translateY(-110%); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
+#pads.open { transform: none; }
+.padbed { height: 104px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; }
+.pad { border-radius: 10px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 14px; outline: none; padding: 0 2px; min-width: 0; white-space: nowrap; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+.pad.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 14px 2px var(--accent-glow); }
 .key { position: absolute; top: 0; border-radius: 12px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 16px; outline: none; padding: 0; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; height: 104px; }
 .key.black { height: 62px; background: var(--key-black-bg); color: var(--key-black-text); border-color: var(--panel); z-index: 2; align-items: flex-start; padding-top: 7px; padding-bottom: 0; border-radius: 10px; }
 .key.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 18px 4px var(--accent-glow); }
@@ -214,7 +221,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   <div class="help-head"><span class="help-title">How to play</span><button class="close" id="help-close">✕</button></div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="48" height="36" rx="6" opacity="0.35"/><path d="M8 28h26"/><path d="M28 21l7 7-7 7"/><circle cx="8" cy="28" r="3.5" fill="currentColor"/></svg>
-    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. The last one brings up a keyboard to pick your own notes.</div></div>
+    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, and the last one a keyboard to pick your own notes.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="9" opacity="0.35"/><circle cx="28" cy="28" r="4" opacity="0.35"/><path d="M28 6a22 22 0 1 1-18 9.4"/><path d="M6 10l4 6 6-3"/></svg>
@@ -234,7 +241,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h22a5 5 0 1 0-5-5"/><path d="M8 28h32a6 6 0 1 1-6 6"/><path d="M8 36h16a4 4 0 1 1-4 4"/></svg>
-    <div><div class="help-name">Wind icon</div><div class="help-what">Turns the wind on and off, and sets how loud it sounds, how strong it blows and how steady it is. With the wind off the chimes swing down and settle; a gust still pushes them.</div></div>
+    <div><div class="help-name">Wind icon</div><div class="help-what">Tap to turn the wind on or off. Press and hold for how loud it sounds, how strong it blows and how steady it is. With the wind off the chimes swing down and settle; a gust still pushes them.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="32" r="16"/><path d="M24 22v10l7 4"/><path d="M36 8h10l-10 10h10"/></svg>
@@ -269,6 +276,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 </div>
 
 <div id="keys"><div class="keybed" id="keybed"></div></div>
+<div id="pads"><div class="padbed" id="padbed"></div></div>
 
 <div id="egg">
   <div class="egg-card">
@@ -289,11 +297,9 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
     <div class="drow" style="margin-bottom:0"><span class="dlabel">Changes</span><span class="dval" id="v-chord-speed"></span></div>
     <input class="dslider" type="range" id="chord-speed" min="0" max="200" step="5">
     <div class="ends"><span>Slow</span><span>Fast</span></div>
-    <div class="drow" style="margin:14px 0 0"><span class="dlabel">Progression</span></div>
-    <div class="chips" id="chord-set-chips"></div>
     <div class="drow" style="margin:14px 0 0"><span class="dlabel">Order</span></div>
     <div class="chips" id="chord-order-chips"></div>
-    <div class="shop-note" style="margin:10px 0 0">Heard on the Chord Seq scale, which moves through these chords one at a time.</div>
+    <div class="shop-note" style="margin:10px 0 0">Heard on the Chord Seq scale, where the pads along the top choose the progression.</div>
   </div>
   <div class="shop-actions"><button class="schip" id="shop-reset">Back to the middle</button></div>
 </div>
@@ -365,6 +371,7 @@ var windConsistency = 40;  // 0–100, the drawer's Constancy slider
 var S = null;            // latest engine state
 var hue = SCALES[0].hue, hueTarget = hue;
 var theme = 'light';     // 'light' | 'dark'
+var WIND_HOLD_MS = 450;   // how long a press on the wind icon is a long press
 var windOn = false;      // the Wind switch; off at launch, the chimes hang still until it's on
 var SLEEP_CHOICES = [0, 15, 30, 60, 90]; // minutes; 0 = off
 var sleepMinutes = 0;
@@ -621,9 +628,10 @@ function changeScale(dir) {
 
 // ── Note keyboard ─────────────────────────────────────────
 function showKeyboard() {
-  var open = SCALES[scaleIndex].name === 'Custom';
-  document.getElementById('keys').classList.toggle('open', open);
-  document.documentElement.classList.toggle('keys-open', open);
+  var name = SCALES[scaleIndex].name, keys = name === 'Custom', pads = name === 'Chord Seq';
+  document.getElementById('keys').classList.toggle('open', keys);
+  document.getElementById('pads').classList.toggle('open', pads);
+  document.documentElement.classList.toggle('keys-open', keys || pads); // moves the HUD clear of either
 }
 
 // An octave from A to A as a piano: the naturals at equal spacing, each accidental
@@ -740,6 +748,7 @@ SHOP.forEach(function(c) { shop[c.key] = 100; });
 var CHORD_SECONDS = 20;
 function chordSeconds() { return CHORD_SECONDS / Math.pow(3, (chords.speed - 100) / 100); }
 var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Rimsky-Korsakov', 'Debussy', 'Mahler', 'Stravinsky', 'Gershwin', 'Coltrane', 'Wilson', 'Jarrett'];
+var PAD_NAMES = { 'Rimsky-Korsakov': 'Rimsky' }; // what fits on a pad
 var CHORD_ORDERS = ['In turn', 'Shuffled'];
 var chords = { speed: 100, set: 0, shuffle: false };
 
@@ -787,11 +796,11 @@ function buildShop() {
     el.appendChild(g);
   });
   document.getElementById('chord-speed').addEventListener('input', function() { chords.speed = parseFloat(this.value); sendShop(); });
-  var setChips = document.getElementById('chord-set-chips');
+  var padbed = document.getElementById('padbed');
   CHORD_SETS.forEach(function(name, i) {
-    var b = document.createElement('button'); b.className = 'schip'; b.textContent = name;
+    var b = document.createElement('button'); b.className = 'pad'; b.textContent = PAD_NAMES[name] || name;
     b.addEventListener('click', function() { chords.set = i; sendShop(); });
-    setChips.appendChild(b);
+    padbed.appendChild(b);
   });
   var orderChips = document.getElementById('chord-order-chips');
   CHORD_ORDERS.forEach(function(name, i) {
@@ -815,7 +824,7 @@ function showShop() {
   });
   document.getElementById('chord-speed').value = chords.speed;
   document.getElementById('v-chord-speed').textContent = Math.round(chords.speed) + '% · ' + Math.round(chordSeconds()) + ' s a chord';
-  document.querySelectorAll('#chord-set-chips .schip').forEach(function(b, i) { b.classList.toggle('active', i === chords.set); });
+  document.querySelectorAll('#padbed .pad').forEach(function(b, i) { b.classList.toggle('active', i === chords.set); });
   document.querySelectorAll('#chord-order-chips .schip').forEach(function(b, i) { b.classList.toggle('active', (i === 1) === chords.shuffle); });
 }
 function openShop(open) {
@@ -1204,9 +1213,26 @@ window.addEventListener('load', function() {
   wakeChrome();
   showStatusBar(true);
 
-  document.getElementById('wind-btn').addEventListener('click', function() {
-    openDrawer(!document.getElementById('drawer').classList.contains('open'));
-  });
+  // The wind icon: a tap turns the wind on or off, a long press opens its drawer
+  (function() {
+    var btn = document.getElementById('wind-btn'), timer = null, held = false;
+    function drawerOpen() { return document.getElementById('drawer').classList.contains('open'); }
+    function cancel() { clearTimeout(timer); timer = null; }
+    btn.addEventListener('pointerdown', function() {
+      held = false; cancel();
+      timer = setTimeout(function() { timer = null; held = true; openDrawer(!drawerOpen()); }, WIND_HOLD_MS);
+    });
+    btn.addEventListener('pointerup', function() {
+      if (held || timer === null) return;
+      cancel();
+      if (drawerOpen()) { openDrawer(false); return; }
+      setPower(!windOn);
+      hud(windOn ? 'Wind on' : 'Wind off', '', 900);
+    });
+    btn.addEventListener('pointercancel', cancel);
+    btn.addEventListener('pointerleave', cancel);
+    btn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  })();
   document.getElementById('catch').addEventListener('click', function() { openDrawer(false); openSleepDrawer(false); });
   document.getElementById('sleep-btn').addEventListener('click', function() {
     openSleepDrawer(!document.getElementById('sleep-drawer').classList.contains('open'));
