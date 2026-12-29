@@ -711,7 +711,7 @@ var SHOP = [
   { key: 'ting', name: 'Brightness', base: 0.0006, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
   // Loudness: makeup gain on the chimes ahead of a soft limiter that only touches the
   // loudest peaks. 100 is +15 dB; the readout is the gain in dB
-  { key: 'chimeLoudness', engine: 'outputGain', name: 'Chime loudness', base: 5.6, voice: true, lo: 'Quieter', hi: 'Louder', fmt: function(v) { return (v >= 1 ? '+' : '') + (20 * Math.log10(v)).toFixed(1) + ' dB'; } },
+  { key: 'chimeLoudness', engine: 'outputGain', name: 'Loudness', base: 5.6, voice: true, lo: 'Quieter', hi: 'Louder', fmt: function(v) { return (v >= 1 ? '+' : '') + (20 * Math.log10(v)).toFixed(1) + ' dB'; } },
   // Ring time: the ring of every voice, metal and recorded, as a multiple
   { key: 'ringTime', engine: 'sustain', name: 'Ring time', base: 1.0, voice: true, lo: 'Brief', hi: 'Lingering', unit: '×' },
   { key: 'space', name: 'Space', base: 1.0, voice: true, lin: true, lo: 'Dry', hi: 'Open' },
