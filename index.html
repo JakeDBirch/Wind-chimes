@@ -255,7 +255,6 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 
 <div id="catch"></div>
 <div id="drawer">
-  <div class="drow"><span class="dlabel">Wind</span><button class="switch" id="power-switch" aria-label="Wind on or off"></button></div>
   <div class="dgroup">
     <div class="drow" style="margin-bottom:0;"><span class="dlabel">Loudness</span><span class="dval" id="v-loudness">50</span></div>
     <input class="dslider" type="range" id="loudness" min="0" max="100" step="1" value="50">
@@ -442,7 +441,6 @@ function setPower(on) {
 }
 
 function showPower() {
-  document.getElementById('power-switch').classList.toggle('on', windOn);
   document.getElementById('wind-btn').classList.toggle('off', !windOn);
 }
 
@@ -1237,7 +1235,6 @@ window.addEventListener('load', function() {
   document.getElementById('sleep-btn').addEventListener('click', function() {
     openSleepDrawer(!document.getElementById('sleep-drawer').classList.contains('open'));
   });
-  document.getElementById('power-switch').addEventListener('click', function() { setPower(!windOn); });
   document.getElementById('help-btn').addEventListener('click', function() { openHelp(true); });
   document.getElementById('theme-btn').addEventListener('click', function() {
     theme = theme === 'dark' ? 'light' : 'dark';
