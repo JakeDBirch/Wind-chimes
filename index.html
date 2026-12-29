@@ -109,6 +109,10 @@ html:not([data-theme="dark"]) #theme-btn .moon { display: block; }
 #pads.open { transform: none; }
 .padbed { height: 104px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; }
 .pad { border-radius: 10px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 14px; outline: none; padding: 0 2px; min-width: 0; white-space: nowrap; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+/* Both tuck away when left alone; this small grip at the top edge brings them back */
+#top-grip { position: fixed; top: env(safe-area-inset-top); left: 50%; width: 88px; height: 30px; margin-left: -44px; border: none; background: none; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+#top-grip::after { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; margin: 9px auto 0; background: var(--icon); }
+#top-grip.shown { opacity: 0.3; pointer-events: auto; }
 .pad.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 14px 2px var(--accent-glow); }
 .key { position: absolute; top: 0; border-radius: 12px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 16px; outline: none; padding: 0; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; height: 104px; }
 .key.black { height: 62px; background: var(--key-black-bg); color: var(--key-black-text); border-color: var(--panel); z-index: 2; align-items: flex-start; padding-top: 7px; padding-bottom: 0; border-radius: 10px; }
@@ -221,7 +225,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   <div class="help-head"><span class="help-title">How to play</span><button class="close" id="help-close">✕</button></div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="48" height="36" rx="6" opacity="0.35"/><path d="M8 28h26"/><path d="M28 21l7 7-7 7"/><circle cx="8" cy="28" r="3.5" fill="currentColor"/></svg>
-    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, and the last one a keyboard to pick your own notes.</div></div>
+    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, and the last one a keyboard to pick your own notes. Both tuck away when left alone; tap the small bar at the top to bring them back.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="9" opacity="0.35"/><circle cx="28" cy="28" r="4" opacity="0.35"/><path d="M28 6a22 22 0 1 1-18 9.4"/><path d="M6 10l4 6 6-3"/></svg>
@@ -276,6 +280,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 
 <div id="keys"><div class="keybed" id="keybed"></div></div>
 <div id="pads"><div class="padbed" id="padbed"></div></div>
+<button id="top-grip" aria-label="Show the notes or progressions"></button>
 
 <div id="egg">
   <div class="egg-card">
@@ -619,17 +624,30 @@ function gustEnd() {
 function changeScale(dir) {
   scaleIndex = (scaleIndex + dir + SCALES.length) % SCALES.length;
   hueTarget = SCALES[scaleIndex].hue;
-  showKeyboard();
+  openTop(true);
   sendParams();
   if (SCALES[scaleIndex].name !== 'Custom') hud(SCALES[scaleIndex].name, '', 1300); // the keyboard speaks for itself
 }
 
 // ── Note keyboard ─────────────────────────────────────────
+// The keyboard (Custom) and the progression pads (Chord Seq) share the top of the screen.
+// Either one comes down on arriving at its scale, tucks away after a few seconds left
+// alone or at a touch anywhere else, and comes back at a tap on the grip.
+var TOP_MS = 5000;
+var _topOpen = false, _topTimer = null;
+function topBar() { var n = SCALES[scaleIndex].name; return n === 'Custom' ? 'keys' : n === 'Chord Seq' ? 'pads' : null; }
 function showKeyboard() {
-  var name = SCALES[scaleIndex].name, keys = name === 'Custom', pads = name === 'Chord Seq';
-  document.getElementById('keys').classList.toggle('open', keys);
-  document.getElementById('pads').classList.toggle('open', pads);
-  document.documentElement.classList.toggle('keys-open', keys || pads); // moves the HUD clear of either
+  var bar = topBar(), open = !!bar && _topOpen;
+  document.getElementById('keys').classList.toggle('open', open && bar === 'keys');
+  document.getElementById('pads').classList.toggle('open', open && bar === 'pads');
+  document.getElementById('top-grip').classList.toggle('shown', !!bar && !open);
+  document.documentElement.classList.toggle('keys-open', open); // moves the HUD clear of either
+}
+function openTop(on) {
+  clearTimeout(_topTimer); _topTimer = null;
+  _topOpen = on && !!topBar();
+  if (_topOpen) _topTimer = setTimeout(function() { openTop(false); }, TOP_MS);
+  showKeyboard();
 }
 
 // An octave from A to A as a piano: the naturals at equal spacing, each accidental
@@ -1208,6 +1226,12 @@ window.addEventListener('load', function() {
   canvas.addEventListener('pointerup', pointerUp);
   canvas.addEventListener('pointercancel', function() { if (G && G.mode === 'gust') gustEnd(); G = null; });
   document.addEventListener('pointerdown', wakeChrome, true);
+  // A touch on the keyboard or pads keeps them down; a touch anywhere else tucks them away
+  document.addEventListener('pointerdown', function(e) {
+    if (!_topOpen) return;
+    openTop(!!(e.target.closest && e.target.closest('#keys, #pads')));
+  }, true);
+  document.getElementById('top-grip').addEventListener('click', function() { openTop(true); });
   wakeChrome();
   showStatusBar(true);
 
