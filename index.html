@@ -518,7 +518,7 @@ var _clapperTapAt = 0, _holdTimer = null;
 var HOLD_MS = 380;   // press and hold this long, without moving, for a gust
 var GUST_PX = 240;   // sliding this far up from where the hold began takes the gust from medium to full
 
-// A second finger down turns the gesture into a pinch, which sets the Workshop's Spacing:
+// A second finger down turns the gesture into a pinch, which sets the spacing:
 // spread the fingers to move the striker and tubes apart, pinch to bring them together.
 // Doubling the distance between the fingers is as much as PINCH_OCTAVE on the slider.
 var PINCH_OCTAVE = 60;
@@ -568,7 +568,7 @@ function pointerMove(e) {
   G.angle = angle;
 
   if (G.mode === 'gust') { gustMove(G.gy - y); return; } // sliding up strengthens it, down softens
-  // A drag straight up or down from the striker sets the Workshop's Swing: up for freer
+  // A drag straight up or down from the striker sets the swing: up for freer
   if (G.mode === 'pending' && G.onClapper && Math.abs(y - G.y0) > 14 && Math.abs(y - G.y0) > 1.5 * Math.abs(x - G.x0)) {
     clearTimeout(_holdTimer);
     G.mode = 'swing'; G.sy = y; G.p0 = shop.swing;
@@ -779,9 +779,10 @@ function showWind() {
 // middle, in hundredths. "inv" flips it, for the swings, which are damping underneath
 // (more swing, less damping). Brightness is linear, since 0 is none at all. `key` names the saved setting, `engine` the engine's own name for it. `also` lists further engine settings the same slider drives.
 var SHOP = [
-  // Swing and Spacing each move the striker and the tubes together, by the same factor
-  { key: 'swing',   engine: 'clapperDamp', name: 'Swing',   base: 0.72, inv: true, lo: 'Rigid', hi: 'Free', head: 'Motion', also: [{ engine: 'tubeDamp', base: 0.54 }] },
-  { key: 'spacing', engine: 'clapperGap',  name: 'Spacing', base: 7.5,  lo: 'Close', hi: 'Far', also: [{ engine: 'gap', base: 10.5 }] },
+  // Swing and Spacing each move the striker and the tubes together, by the same factor.
+  // They have no slider here (`hidden`): Swing is a drag from the striker, Spacing a pinch
+  { key: 'swing',   engine: 'clapperDamp', name: 'Swing',   base: 0.72, inv: true, lo: 'Rigid', hi: 'Free', hidden: true, also: [{ engine: 'tubeDamp', base: 0.54 }] },
+  { key: 'spacing', engine: 'clapperGap',  name: 'Spacing', base: 7.5,  lo: 'Close', hi: 'Far', hidden: true, also: [{ engine: 'gap', base: 10.5 }] },
   // Brightness is the level of the ting, the tube's bright first instant, whose other
   // settings (decay, bite, velocity, from-mode) are tuned and live in the engine
   { key: 'ting', name: 'Brightness', base: 0.0006, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
@@ -853,6 +854,7 @@ function sendShop() {
 function buildShop() {
   var el = document.getElementById('shop-controls');
   SHOP.forEach(function(c) {
+    if (c.hidden) return;
     if (c.head) { var h = document.createElement('div'); h.className = 'shop-head'; h.textContent = c.head; el.appendChild(h); }
     var g = document.createElement('div'); g.className = 'shop-group';
     g.dataset.idx = SHOP.indexOf(c);

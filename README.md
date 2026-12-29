@@ -14,15 +14,15 @@ Nothing on screen but the chimes, with a scatter of dust that drifts with the wi
 | **Circle a finger around the outside** | Pitch, one octave per turn, clockwise up, ±2 octaves |
 | **Circle a finger over the chimes** | Add a chime per sixth of a turn clockwise, remove one counterclockwise, 3–12 |
 | **Press and hold** | A gust for as long as the finger is down, wind on or off, starting at half strength; slide up while holding toward full, down toward a breath. Its strength is its own, not the wind slider's |
-| **Pinch** | Spacing: spread two fingers to move the striker and tubes apart, pinch to bring them together. The same setting as the Workshop's Spacing slider |
-| **Drag up or down from the striker** | Swing: up for freer, down for more rigid. The same setting as the Workshop's Swing slider |
+| **Pinch** | Spacing: spread two fingers to move the striker and tubes apart, pinch to bring them together. It moves both by the same factor |
+| **Drag up or down from the striker** | Swing: up for freer, down for more rigid. The striker and the tubes loosen or stiffen together |
 | **Double-tap the striker** | Opens the sound sheet: Metal or Recorded, the recorder (standby, trigger, arm, stop, 10 s cap) and the sample bank |
 | **? icon** (bottom left) | A guide to these gestures. The icon row along the bottom dims a few seconds after the last touch, and the system status bar hides with it; any touch brings both back |
 | **Sleep icon** (bottom left) | A timer that turns the wind off after 15, 30, 60 or 90 minutes; the time left counts down beside it as minutes and seconds |
 | **Wrench icon** (bottom right) | The Workshop, below |
 | **Sun / moon icon** (bottom right) | Light mode (the default) or dark mode |
 | **Wind icon** (bottom right) | Tap to turn the wind on or off (off at launch; off, the chimes settle and the engine rests). Press and hold to open the wind drawer: **Loudness** (0 is silent), **Strength** and **Constancy** sliders |
-| **Workshop** (the wrench icon) | How the chimes move and sound, each a slider between two plain words with the shipped setting in the middle: **Swing** (rigid to free) and **Spacing** (close to far), each moving the striker and the tubes together, then **Brightness**, **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
+| **Workshop** (the wrench icon) | How the chimes move and sound, each a slider between two plain words with the shipped setting in the middle: **Brightness**, **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
 
 Tassels takes the audio for itself: it pauses whatever else was playing, and another app starting playback (or a call) stops the chimes. After a call they come back on their own; after music, tap the screen.
 
