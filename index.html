@@ -251,6 +251,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
     <div><div class="help-name">Pinch</div><div class="help-what">Spread two fingers to move the chimes and striker apart, pinch to bring them together.</div></div>
   </div>
   <div class="help-row">
+    <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="6" fill="currentColor"/><path d="M28 16V5M23 10l5-5 5 5M28 40v11M23 46l5 5 5-5" opacity="0.6"/></svg>
+    <div><div class="help-name">Drag from the striker</div><div class="help-what">Up for chimes that swing more freely, down for stiffer ones.</div></div>
+  </div>
+  <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="30" r="10" fill="currentColor" opacity="0.9"/><circle cx="28" cy="30" r="20" opacity="0.3"/><path d="M20 10l3 4M36 10l-3 4" opacity="0.8"/><path d="M28 6v6"/></svg>
     <div><div class="help-name">Double-tap the striker</div><div class="help-what">Choose the sound: metal, or something you record with the mic and keep in your bank.</div></div>
   </div>
@@ -518,6 +522,7 @@ var GUST_PX = 240;   // sliding this far up from where the hold began takes the 
 // spread the fingers to move the striker and tubes apart, pinch to bring them together.
 // Doubling the distance between the fingers is as much as PINCH_OCTAVE on the slider.
 var PINCH_OCTAVE = 60;
+var SWING_PX = 220;     // dragging this far from the striker is half the Swing slider's travel
 function pinchStart(e) {
   clearTimeout(_holdTimer);
   if (G.mode === 'gust') gustEnd();
@@ -535,7 +540,7 @@ function pinchMove(e) {
 
 function pointerDown(e) {
   if (G) {
-    if (G.id2 == null && (G.mode === 'pending' || G.mode === 'gust')) { e.preventDefault(); pinchStart(e); }
+    if (G.id2 == null && (G.mode === 'pending' || G.mode === 'gust' || G.mode === 'swing')) { e.preventDefault(); pinchStart(e); }
     return;
   }
   e.preventDefault();
@@ -547,7 +552,8 @@ function pointerDown(e) {
   G = { id: e.pointerId, x0: x, y0: y, t0: performance.now(), x: x, y: y, lastX: x, lastY: y,
         mode: 'pending', heading: null, turn: 0, angle: Math.atan2(y - layout.cy, x - layout.cx),
         r0: Math.hypot(x - layout.cx, y - layout.cy), acc: 0, pend: 0,
-        edge: x < EDGE || x > window.innerWidth - EDGE };
+        edge: x < EDGE || x > window.innerWidth - EDGE,
+        onClapper: Math.hypot(x - layout.clapperX, y - layout.clapperY) < Math.max(layout.clapperR + 10, 28) };
 }
 
 function pointerMove(e) {
@@ -562,6 +568,18 @@ function pointerMove(e) {
   G.angle = angle;
 
   if (G.mode === 'gust') { gustMove(G.gy - y); return; } // sliding up strengthens it, down softens
+  // A drag straight up or down from the striker sets the Workshop's Swing: up for freer
+  if (G.mode === 'pending' && G.onClapper && Math.abs(y - G.y0) > 14 && Math.abs(y - G.y0) > 1.5 * Math.abs(x - G.x0)) {
+    clearTimeout(_holdTimer);
+    G.mode = 'swing'; G.sy = y; G.p0 = shop.swing;
+  }
+  if (G.mode === 'swing') {
+    var sc = SHOP_BY_KEY.swing;
+    var sp = clamp(Math.round(G.p0 + (G.sy - y) * 100 / SWING_PX), shopMin(sc), shopMax(sc));
+    if (sp !== shop.swing) { shop.swing = sp; sendShop(); }
+    hud('Swing', sp + '%', 900);
+    return;
+  }
   if (G.mode === 'pending') {
     G.pend += dAngle; // the turn made before the gesture is recognized counts too
     // From an edge, a horizontal move is a swipe as soon as it's clearly one
