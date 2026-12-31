@@ -65,7 +65,22 @@ html.keys-open .hud.sub { top: calc(218px + env(safe-area-inset-top)); }
 .help-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .help-title { font-size: 26px; font-weight: 700; color: var(--text); }
 .help-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.help-row:last-child { border-bottom: none; }
+.help-row:last-of-type { border-bottom: none; }
+.help-foot { padding: 14px 0 6px; text-align: center; }
+/* The first-run walkthrough: a card low on the screen that lets touches through to the
+   chimes, naming one gesture at a time */
+#tour { position: fixed; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 40; padding: 16px 18px 12px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-border); box-shadow: var(--panel-shadow); pointer-events: none; opacity: 0; transform: translateY(12px); transition: opacity 0.35s, transform 0.35s; }
+#tour.open { opacity: 1; transform: none; }
+#tour-name { font-size: 22px; font-weight: 700; color: var(--text); transition: color 0.2s; }
+#tour-what { font-size: 16px; font-weight: 500; color: var(--text-dim); margin-top: 2px; }
+#tour.done #tour-name { color: var(--accent); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+#tour-dots { display: flex; gap: 6px; }
+#tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+#tour-dots i.past { background: var(--accent); opacity: 0.5; }
+#tour-dots i.now { background: var(--accent); }
+#tour-skip { border: none; background: none; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--text-faint); padding: 6px 4px; outline: none; }
+#tour.open #tour-skip { pointer-events: auto; }
 .help-row svg { width: 44px; height: 44px; flex-shrink: 0; }
 .help-name { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
 .help-what { font-size: 16px; font-weight: 500; color: var(--text-dim); line-height: 1.4; }
@@ -260,8 +275,14 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
     <svg viewBox="0 0 56 56" fill="currentColor" stroke="none"><rect x="6" y="7" width="44" height="4" rx="1.2"/><rect x="7.9" y="14" width="5.4" height="30.0" rx="1.4"/><rect x="16.6" y="14" width="5.4" height="18.0" rx="1.4"/><rect x="25.3" y="14" width="5.4" height="12.0" rx="1.4"/><rect x="34.0" y="14" width="5.4" height="24.0" rx="1.4"/><rect x="42.7" y="14" width="5.4" height="34.5" rx="1.4"/><circle cx="28" cy="46.5" r="4"/><path d="M10.6 11v3M19.3 11v3M28.0 11v3M36.7 11v3M45.4 11v3M28 26v17" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="28" cy="35.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
     <div><div class="help-name">Chimes</div><div class="help-what">How they sound.</div></div>
   </div>
+  <div class="help-foot"><button class="schip" id="help-tour">Walk me through it</button></div>
 </div>
 
+<div id="tour">
+  <div id="tour-name"></div>
+  <div id="tour-what"></div>
+  <div class="tour-foot"><div id="tour-dots"></div><button id="tour-skip">Skip</button></div>
+</div>
 <div id="catch"></div>
 <div id="drawer">
   <div class="dgroup">
@@ -524,8 +545,8 @@ function pinchMove(e) {
   var d = Math.max(20, Math.hypot(G.x2 - G.x, G.y2 - G.y));
   var c = SHOP_BY_KEY.spacing;
   var p = clamp(Math.round(G.p0 + PINCH_OCTAVE * Math.log(d / G.d0) / Math.LN2), shopMin(c), shopMax(c));
-  if (p !== shop.spacing) { shop.spacing = p; sendShop(); }
-  hud('Spacing', p + '%', 900);
+  if (p !== shop.spacing) { shop.spacing = p; sendShop(); tourDid('pinch'); }
+  hud('Spacing', '', 900);
 }
 
 function pointerDown(e) {
@@ -566,8 +587,8 @@ function pointerMove(e) {
   if (G.mode === 'swing') {
     var sc = SHOP_BY_KEY.swing;
     var sp = clamp(Math.round(G.p0 + (G.sy - y) * 100 / SWING_PX), shopMin(sc), shopMax(sc));
-    if (sp !== shop.swing) { shop.swing = sp; sendShop(); }
-    hud('Swing', sp + '%', 900);
+    if (sp !== shop.swing) { shop.swing = sp; sendShop(); tourDid('swing'); }
+    hud('Swing', '', 900);
     return;
   }
   if (G.mode === 'pending') {
@@ -603,13 +624,14 @@ function pointerMove(e) {
     register = clamp(register + dAngle / (Math.PI * 2), -2, 2);
     sendParams();
     hud('Pitch', fmtRegister(register), 900);
+    tourDid('pitch');
   } else if (G.mode === 'chimes') {
     G.acc += dAngle / (Math.PI / 3);
     while (Math.abs(G.acc) >= 1) {
       var step = G.acc > 0 ? 1 : -1;
       G.acc -= step;
       var next = clamp(tubeCount + step, 3, 12);
-      if (next !== tubeCount) { tubeCount = next; sendParams(); }
+      if (next !== tubeCount) { tubeCount = next; sendParams(); tourDid('count'); }
     }
   }
 }
@@ -648,6 +670,7 @@ function tap(x, y) {
 var _gustLevel = 0.5;
 function gustLevelFor(dy) { return clamp(0.5 + dy / GUST_PX, 0.05, 1); }
 function gustStart() {
+  tourDid('gust');
   _userChangedAt = Date.now();
   _gustLevel = 0.5;
   if (Engine) Engine.setGust({ on: true, level: _gustLevel });
@@ -663,6 +686,7 @@ function gustEnd() {
 }
 
 function changeScale(dir) {
+  tourDid('scale');
   scaleIndex = (scaleIndex + dir + SCALES.length) % SCALES.length;
   hueTarget = SCALES[scaleIndex].hue;
   openTop(true);
@@ -1027,6 +1051,46 @@ function addHangHelpRow() {
   document.getElementById('help-claim').addEventListener('click', function(e) { e.stopPropagation(); });
 }
 
+// ── Walkthrough ───────────────────────────────────────────
+// Shown the first time the app opens (and again from How to play): one gesture at a
+// time, each step waiting until the gesture has actually been made.
+var TOUR = [
+  { did: 'wind',  name: 'Tap the wind',             what: 'The icon in the corner starts the breeze.' },
+  { did: 'gust',  name: 'Press and hold',           what: 'Anywhere, for a gust.' },
+  { did: 'scale', name: 'Swipe in from the edge',   what: 'For the next scale.' },
+  { did: 'pitch', name: 'Circle outside the chimes', what: 'To change the pitch.' },
+  { did: 'count', name: 'Circle over the chimes',   what: 'To add or remove one.' },
+  { did: 'pinch', name: 'Pinch',                    what: 'To move them closer or farther apart.' },
+  { did: 'swing', name: 'Drag from the striker',    what: 'Up or down, for how freely they swing.' }
+];
+var _tourStep = -1, _tourTimer = null;
+function tourSeen() { try { return localStorage.getItem('tasselsTour') === '1'; } catch (e) { return true; } }
+function showTour() {
+  var el = document.getElementById('tour'), s = TOUR[_tourStep];
+  el.classList.toggle('open', _tourStep >= 0);
+  el.classList.remove('done');
+  if (!s) return;
+  document.getElementById('tour-name').textContent = s.name;
+  document.getElementById('tour-what').textContent = s.what;
+  document.getElementById('tour-dots').innerHTML = TOUR.map(function(_, i) { return '<i' + (i < _tourStep ? ' class="past"' : i === _tourStep ? ' class="now"' : '') + '></i>'; }).join('');
+}
+function startTour() { clearTimeout(_tourTimer); _tourStep = 0; showTour(); }
+function endTour() {
+  clearTimeout(_tourTimer); _tourStep = -1; showTour();
+  try { localStorage.setItem('tasselsTour', '1'); } catch (e) {}
+}
+// A gesture was made. If it is the one the walkthrough is waiting for, mark the step
+// done, let its effect be seen for a moment, and move on.
+function tourDid(what) {
+  if (_tourStep < 0 || _tourTimer || TOUR[_tourStep].did !== what) return;
+  document.getElementById('tour').classList.add('done');
+  _tourTimer = setTimeout(function() {
+    _tourTimer = null;
+    if (_tourStep + 1 < TOUR.length) { _tourStep++; showTour(); return; }
+    endTour(); hud('That is everything', 'the ? has it again', 2200);
+  }, 1100);
+}
+
 function openHelp(open) {
   var el = document.getElementById('help');
   el.classList.toggle('open', open);
@@ -1326,6 +1390,7 @@ window.addEventListener('load', function() {
       cancel();
       if (drawerOpen()) { openDrawer(false); return; }
       setPower(!windOn);
+      tourDid('wind');
       hud(windOn ? 'Wind on' : 'Wind off', '', 900);
     });
     btn.addEventListener('pointercancel', cancel);
@@ -1346,6 +1411,9 @@ window.addEventListener('load', function() {
   document.getElementById('help').addEventListener('click', function() { openHelp(false); });
   document.getElementById('egg-later').addEventListener('click', function() { document.getElementById('egg').classList.remove('open'); });
   buildShop();
+  document.getElementById('tour-skip').addEventListener('click', function() { endTour(); });
+  document.getElementById('help-tour').addEventListener('click', function(e) { e.stopPropagation(); openHelp(false); startTour(); });
+  if (!tourSeen()) setTimeout(startTour, 900);
   document.getElementById('shop-btn').addEventListener('click', function() { openShop(!document.getElementById('shop').classList.contains('open')); });
   document.getElementById('help-shop').addEventListener('click', function(e) { e.stopPropagation(); openHelp(false); openShop(true); });
   document.getElementById('shop-close').addEventListener('click', function() { openShop(false); });
