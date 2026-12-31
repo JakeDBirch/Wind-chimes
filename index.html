@@ -81,6 +81,8 @@ html.keys-open .hud.sub { top: calc(218px + env(safe-area-inset-top)); }
 #tour-dots i.now { background: var(--accent); }
 #tour-skip { border: none; background: none; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--text-faint); padding: 6px 4px; outline: none; }
 #tour.open #tour-skip { pointer-events: auto; }
+/* The walkthrough's ghost fingers, which act out each gesture where it is made */
+.ghost { position: fixed; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; z-index: 39; pointer-events: none; opacity: 0; background: var(--accent-glow); border: 2px solid var(--accent); will-change: transform, opacity; }
 .help-row svg { width: 44px; height: 44px; flex-shrink: 0; }
 .help-name { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
 .help-what { font-size: 16px; font-weight: 500; color: var(--text-dim); line-height: 1.4; }
@@ -278,6 +280,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   <div class="help-foot"><button class="schip" id="help-tour">Walk me through it</button></div>
 </div>
 
+<div class="ghost" id="ghost1"></div><div class="ghost" id="ghost2"></div>
 <div id="tour">
   <div id="tour-name"></div>
   <div id="tour-what"></div>
@@ -1064,11 +1067,57 @@ var TOUR = [
   { did: 'swing', name: 'Drag from the striker',    what: 'Up or down, for how freely they swing.' }
 ];
 var _tourStep = -1, _tourTimer = null;
+// Each step's ghost: where the finger (or two) is at time u, 0 to 1 through a loop of
+// `loop` seconds, as { x, y, o (opacity), s (scale; under 1 is a press) }. Positions come
+// from the chimes as drawn, so the ghost shows the gesture in the place it works.
+function ghostFade(u, a, b) { return u < a ? u / a : u > b ? Math.max(0, (1 - u) / (1 - b)) : 1; }
+function ghostOrbit(u, r) {
+  var a = -Math.PI / 2 + u * Math.PI * 1.5; // three quarters of a turn, clockwise from the top
+  return [{ x: layout.cx + r * Math.cos(a), y: layout.cy + r * Math.sin(a), o: ghostFade(u, 0.12, 0.85), s: 0.85 }];
+}
+var GHOSTS = {
+  wind: { loop: 1.6, at: function(u) {
+    var r = document.getElementById('wind-btn').getBoundingClientRect(), down = u > 0.35 && u < 0.6;
+    return [{ x: r.left + r.width / 2, y: r.top + r.height / 2, o: ghostFade(u, 0.2, 0.75), s: down ? 0.7 : 1 }];
+  } },
+  gust: { loop: 2.6, at: function(u) {
+    return [{ x: layout.cx + layout.ringPx * 1.1, y: layout.cy - layout.ringPx * 1.5, o: ghostFade(u, 0.1, 0.9), s: u > 0.15 && u < 0.85 ? 0.7 : 1 }];
+  } },
+  scale: { loop: 2.0, at: function(u) {
+    var e = u < 0.15 ? 0 : Math.min(1, (u - 0.15) / 0.55);
+    return [{ x: 10 + e * e * (3 - 2 * e) * window.innerWidth * 0.5, y: layout.cy - layout.ringPx * 1.5, o: ghostFade(u, 0.1, 0.8), s: 0.85 }];
+  } },
+  pitch: { loop: 2.8, at: function(u) { return ghostOrbit(u, Math.min(layout.ringPx * 1.65, layout.cx - 26)); } },
+  count: { loop: 2.8, at: function(u) { return ghostOrbit(u, layout.ringPx * 0.8); } },
+  pinch: { loop: 2.6, at: function(u) {
+    var d = layout.ringPx * (0.55 + 0.45 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2))), o = ghostFade(u, 0.1, 0.9);
+    return [{ x: layout.cx - d * 0.7, y: layout.cy + d * 0.7, o: o, s: 0.85 }, { x: layout.cx + d * 0.7, y: layout.cy - d * 0.7, o: o, s: 0.85 }];
+  } },
+  swing: { loop: 2.8, at: function(u) {
+    var dy = u < 0.5 ? -Math.sin(u * 2 * Math.PI) : 0; // up from the striker and back
+    return [{ x: layout.clapperX, y: layout.clapperY + dy * layout.ringPx * 0.9, o: ghostFade(u, 0.08, 0.5) * (u < 0.62 ? 1 : 0), s: 0.85 }];
+  } }
+};
+var _ghostRaf = null, _ghostT0 = 0;
+function ghostFrame(now) {
+  _ghostRaf = null;
+  var s = TOUR[_tourStep], els = [document.getElementById('ghost1'), document.getElementById('ghost2')];
+  var ready = s && !_tourTimer && (s.did === 'wind' || layout.cx > 0); // the chimes must have been drawn once to place a ghost on them
+  var pts = ready ? GHOSTS[s.did].at(((now - _ghostT0) / 1000 / GHOSTS[s.did].loop) % 1) : [];
+  els.forEach(function(el, i) {
+    var q = pts[i];
+    el.style.opacity = q ? q.o * 0.9 : 0;
+    if (q) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px) scale(' + q.s + ')';
+  });
+  if (_tourStep >= 0) _ghostRaf = requestAnimationFrame(ghostFrame);
+}
+function ghostRun() { _ghostT0 = performance.now(); if (!_ghostRaf) _ghostRaf = requestAnimationFrame(ghostFrame); }
 function tourSeen() { try { return localStorage.getItem('tasselsTour') === '1'; } catch (e) { return true; } }
 function showTour() {
   var el = document.getElementById('tour'), s = TOUR[_tourStep];
   el.classList.toggle('open', _tourStep >= 0);
   el.classList.remove('done');
+  ghostRun(); // restarts the loop for this step, or clears the ghosts when there is none
   if (!s) return;
   document.getElementById('tour-name').textContent = s.name;
   document.getElementById('tour-what').textContent = s.what;
