@@ -64,10 +64,10 @@ html.keys-open .hud.sub { top: calc(218px + env(safe-area-inset-top)); }
 #help.open { opacity: 1; pointer-events: auto; }
 .help-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .help-title { font-size: 26px; font-weight: 700; color: var(--text); }
-.help-row { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.help-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .help-row:last-child { border-bottom: none; }
-.help-row svg { width: 56px; height: 56px; flex-shrink: 0; }
-.help-name { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.help-row svg { width: 44px; height: 44px; flex-shrink: 0; }
+.help-name { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
 .help-what { font-size: 16px; font-weight: 500; color: var(--text-dim); line-height: 1.4; }
 #wind-btn { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); width: 52px; height: 52px; border: none; background: none; padding: 10px; outline: none; -webkit-tap-highlight-color: transparent; opacity: 0.85; }
 #wind-btn.off { opacity: 0.3; }
@@ -230,43 +230,35 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
   <div class="help-head"><span class="help-title">How to play</span><button class="close" id="help-close">✕</button></div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="48" height="36" rx="6" opacity="0.35"/><path d="M8 28h26"/><path d="M28 21l7 7-7 7"/><circle cx="8" cy="28" r="3.5" fill="currentColor"/></svg>
-    <div><div class="help-name">Swipe in from the edge</div><div class="help-what">Left or right for the next scale. Each one has its own color. Chord Seq brings up pads to pick a progression, with a slider for how fast the chords change and a shuffle button, and the last one a keyboard to pick your own notes. Both tuck away when left alone; drag the small arrow at the top down to bring them back.</div></div>
+    <div><div class="help-name">Swipe from the edge</div><div class="help-what">The next scale.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="9" opacity="0.35"/><circle cx="28" cy="28" r="4" opacity="0.35"/><path d="M28 6a22 22 0 1 1-18 9.4"/><path d="M6 10l4 6 6-3"/></svg>
-    <div><div class="help-name">Circle around the outside</div><div class="help-what">Pitch. Clockwise raises it, one octave per turn.</div></div>
-  </div>
-  <div class="help-row">
-    <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="22" opacity="0.35"/><circle cx="28" cy="12" r="4" opacity="0.35"/><circle cx="42" cy="36" r="4" opacity="0.35"/><circle cx="14" cy="36" r="4" opacity="0.35"/><path d="M28 19a9 9 0 1 1-7.8 4.5"/><path d="M18 20l2.5 5 5-2"/></svg>
-    <div><div class="help-name">Circle over the chimes</div><div class="help-what">Clockwise adds a chime, counterclockwise takes one away. Three to twelve.</div></div>
+    <div><div class="help-name">Circle</div><div class="help-what">Outside the chimes for pitch. Over them to add or remove one.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="6" fill="currentColor"/><circle cx="28" cy="28" r="13" opacity="0.5"/><circle cx="28" cy="28" r="20" opacity="0.25"/></svg>
-    <div><div class="help-name">Press and hold</div><div class="help-what">A gust of wind for as long as you hold. Slide up for stronger, down for gentler.</div></div>
+    <div><div class="help-name">Press and hold</div><div class="help-what">A gust. Slide up for stronger.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="39" r="5" fill="currentColor"/><circle cx="39" cy="17" r="5" fill="currentColor"/><path d="M8 48l-0 -7M8 48l7 0M48 8l0 7M48 8l-7 0" opacity="0.6"/></svg>
-    <div><div class="help-name">Pinch</div><div class="help-what">Spread two fingers to move the chimes and striker apart, pinch to bring them together.</div></div>
+    <div><div class="help-name">Pinch</div><div class="help-what">Closer together or farther apart.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="6" fill="currentColor"/><path d="M28 16V5M23 10l5-5 5 5M28 40v11M23 46l5 5 5-5" opacity="0.6"/></svg>
-    <div><div class="help-name">Drag from the striker</div><div class="help-what">Up for chimes that swing more freely, down for stiffer ones.</div></div>
-  </div>
-  <div class="help-row">
-    <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="30" r="10" fill="currentColor" opacity="0.9"/><circle cx="28" cy="30" r="20" opacity="0.3"/><path d="M20 10l3 4M36 10l-3 4" opacity="0.8"/><path d="M28 6v6"/></svg>
-    <div><div class="help-name">Double-tap the striker</div><div class="help-what">Choose the sound: metal, or something you record with the mic and keep in your bank.</div></div>
+    <div><div class="help-name">The striker</div><div class="help-what">Drag up or down for swing. Double-tap to choose the sound.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h22a5 5 0 1 0-5-5"/><path d="M8 28h32a6 6 0 1 1-6 6"/><path d="M8 36h16a4 4 0 1 1-4 4"/></svg>
-    <div><div class="help-name">Wind icon</div><div class="help-what">Tap to turn the wind on or off. Press and hold for how loud it sounds, how strong it blows and how steady it is. With the wind off the chimes swing down and settle; a gust still pushes them.</div></div>
+    <div><div class="help-name">Wind</div><div class="help-what">Tap for on or off. Hold for more.</div></div>
   </div>
   <div class="help-row">
     <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="32" r="16"/><path d="M24 22v10l7 4"/><path d="M36 8h10l-10 10h10"/></svg>
-    <div><div class="help-name">Sleep icon</div><div class="help-what">A timer that stops the wind after a while, for drifting off.</div></div>
+    <div><div class="help-name">Sleep</div><div class="help-what">A timer that stops the wind.</div></div>
   </div>
   <div class="help-row" id="help-shop">
     <svg viewBox="0 0 56 56" fill="currentColor" stroke="none"><rect x="6" y="7" width="44" height="4" rx="1.2"/><rect x="7.9" y="14" width="5.4" height="30.0" rx="1.4"/><rect x="16.6" y="14" width="5.4" height="18.0" rx="1.4"/><rect x="25.3" y="14" width="5.4" height="12.0" rx="1.4"/><rect x="34.0" y="14" width="5.4" height="24.0" rx="1.4"/><rect x="42.7" y="14" width="5.4" height="34.5" rx="1.4"/><circle cx="28" cy="46.5" r="4"/><path d="M10.6 11v3M19.3 11v3M28.0 11v3M36.7 11v3M45.4 11v3M28 26v17" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="28" cy="35.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-    <div><div class="help-name">Chimes icon</div><div class="help-what">How the chimes sound, one slider each.</div></div>
+    <div><div class="help-name">Chimes</div><div class="help-what">How they sound.</div></div>
   </div>
 </div>
 
@@ -827,10 +819,10 @@ var SHOP = [
   // settings (decay, bite, velocity, from-mode) are tuned and live in the engine
   { key: 'ting', name: 'Brightness', base: 0.0006, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
   // Loudness: makeup gain on the chimes ahead of a soft limiter that only touches the
-  // loudest peaks. 100 is +15 dB; the readout is the gain in dB
-  { key: 'chimeLoudness', engine: 'outputGain', name: 'Loudness', base: 5.6, voice: true, lo: 'Quieter', hi: 'Louder', fmt: function(v) { return (v >= 1 ? '+' : '') + (20 * Math.log10(v)).toFixed(1) + ' dB'; } },
+  // loudest peaks. 100 is +15 dB
+  { key: 'chimeLoudness', engine: 'outputGain', name: 'Loudness', base: 5.6, voice: true, lo: 'Quieter', hi: 'Louder' },
   // Ring: the ring of every voice, metal and recorded, as a multiple
-  { key: 'ringTime', engine: 'sustain', name: 'Ring', base: 1.0, voice: true, lo: 'Brief', hi: 'Lingering', unit: '×' },
+  { key: 'ringTime', engine: 'sustain', name: 'Ring', base: 1.0, voice: true, lo: 'Brief', hi: 'Lingering' },
   { key: 'space', name: 'Acoustics', base: 1.0, voice: true, lin: true, lo: 'Dry', hi: 'Open' },
   { key: 'motion', name: 'Motion', base: 1.0, voice: true, lin: true, lo: 'Still', hi: 'Lively' }
 ];
@@ -841,13 +833,6 @@ function shopMax(c) { return 200; }
 function shopFactor(c) {
   var p = shop[c.key];
   return c.lin ? p / 100 : Math.pow(3, (c.inv ? -1 : 1) * (p - 100) / 100);
-}
-function shopReadout(c) {
-  var pct = Math.round(shop[c.key]) + '%';
-  if (c.fmt) return pct + ' · ' + c.fmt(c.base * shopFactor(c));
-  if (c.unit == null) return pct;
-  var v = c.base * shopFactor(c);
-  return pct + ' · ' + (v >= 10 ? Math.round(v) : v >= 1 ? v.toFixed(1) : v >= 0.1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v.toFixed(4)) + c.unit;
 }
 var shop = {}; // key → percent
 SHOP.forEach(function(c) { shop[c.key] = 100; });
@@ -898,7 +883,7 @@ function buildShop() {
     if (c.head) { var h = document.createElement('div'); h.className = 'shop-head'; h.textContent = c.head; el.appendChild(h); }
     var g = document.createElement('div'); g.className = 'shop-group';
     g.dataset.idx = SHOP.indexOf(c);
-    g.innerHTML = '<div class="drow" style="margin-bottom:0"><span class="dlabel">' + c.name + '</span><span class="dval" data-val="' + c.key + '"></span></div>' +
+    g.innerHTML = '<div class="drow" style="margin-bottom:0"><span class="dlabel">' + c.name + '</span></div>' +
       '<input class="dslider" type="range" data-key="' + c.key + '" min="' + shopMin(c) + '" max="' + shopMax(c) + '" step="5">' +
       (c.lo ? '<div class="ends"><span>' + c.lo + '</span><span>' + c.hi + '</span></div>' : '');
     g.querySelector('input').addEventListener('input', function() { shop[c.key] = parseFloat(this.value); sendShop(); });
@@ -930,7 +915,6 @@ function showShop() {
     var row = document.querySelector('#shop-controls .shop-group[data-idx="' + i + '"]');
     if (!row) return;
     row.querySelector('input').value = shop[c.key];
-    row.querySelector('.dval').textContent = shopReadout(c);
   });
   document.getElementById('chord-speed').value = chords.speed;
   document.querySelectorAll('#padbed .pad').forEach(function(b, i) { b.classList.toggle('active', i === chords.set); });
