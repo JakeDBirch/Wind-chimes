@@ -26,7 +26,7 @@ Nothing on screen but the chimes, with a scatter of dust that drifts with the wi
 
 Tassels takes the audio for itself: it pauses whatever else was playing, and another app starting playback (or a call) stops the chimes. After a call they come back on their own; after music, tap the screen.
 
-The first time the app opens it walks through the gestures one at a time, each step waiting until the gesture has been made: tap the wind, hold for a gust, swipe for a scale, circle for pitch, circle to add a chime, pinch, drag from the striker. It can be skipped, and **Walk me through it** at the foot of How to play runs it again.
+The first time the app opens it walks through the gestures one at a time, each step waiting until the gesture has been made: tap the wind, hold for a gust and slide for its strength, swipe for a scale, circle for pitch, circle to add a chime, pinch, drag from the striker. It can be skipped, and **Walk me through it** at the foot of How to play runs it again.
 
 Every setting is saved as it changes and restored the next time the app opens.
 
