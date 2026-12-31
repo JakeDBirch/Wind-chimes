@@ -160,7 +160,7 @@ final class ChimePhysics {
         // supernatural, Stravinsky's after him, jazz's "diminished" scale
         "Octatonic": [0, 2, 3, 5, 6, 8, 9, 11],
     ]
-    // Chord sequences the "Chord Seq" scale cycles through, chosen in the Workshop by
+    // Chord sequences the "Chord Seq" scale cycles through, chosen on the pads by
     // index. Each chord is a set of semitone offsets from the root; tubes past the
     // sixth take the same notes an octave up. Offsets may be fractional, as the scales'
     // are: 3.5 is a quarter tone below the fourth semitone, 0.14 a just third's comma
@@ -237,22 +237,7 @@ final class ChimePhysics {
             [5, 9, 12, 16, 21, 24],  // Dmaj7
             [0, 4, 7, 11, 16, 19],   // Amaj7
         ],
-        // 4 Rimsky-Korsakov: Scheherazade, the first movement's opening (1888): the wind
-        // chords that answer the Sultan's theme, the violin's tonic, the sea theme's cadence.
-        // Inferred from published descriptions, the wind chords verified in order
-        [
-            [0, 3, 7, 12, 15],       // Am
-            [-2, 2, 5, 10, 14],      // G
-            [-4, 0, 3, 8, 12],       // F
-            [2, 6, 9, 14, 18],       // B
-            [0, 4, 7, 12, 16],       // A
-            [7, 11, 14, 19, 23],     // E
-            [0, 4, 7, 12, 16],       // A
-            [0, 4, 7, 12, 16],       // A
-            [7, 11, 14, 19, 23],     // E
-            [0, 4, 7, 12, 16],       // A
-        ],
-        // 5 Debussy: Prélude à l'après-midi d'un faune (1894), bars 4 to 26, the chords
+        // 4 Debussy: Prélude à l'après-midi d'un faune (1894), bars 4 to 26, the chords
         // under and between the flute's returns, each verified by two published analyses.
         // A major third up, so E becomes A
         [
@@ -267,40 +252,7 @@ final class ChimePhysics {
             [-4, 0, 3, 8, 12],       // F         (bar 21)
             [0, 4, 7, 11, 14],       // Amaj9     (bar 26)
         ],
-        // 6 Mahler: the Adagietto, the skeleton of Mahler's Symphony No. 5, IV (1902), from a published
-        // reduction's play-through line (a reduction, not a transcription: the suspensions
-        // and chromatic inner voices that give the movement its sound are not in it). Mahler
-        // is in F major; here it is a major third up, in A. Section A, the middle section
-        // (the deceptive turn to the flat key, then the long dominant), and the return with
-        // its climax chromaticism
-        [
-            [2, 7, 11, 14, 19, 23],  // E       V   (F: C)
-            [0, 4, 7, 12, 16, 19],   // A       I   (F)
-            [2, 7, 11, 14, 19, 23],  // E       V
-            [2, 6, 9, 12, 14, 18],   // B7      V/V (G7)
-            [2, 5, 9, 14, 17, 21],   // Bm      ii  (Gm)
-            [0, 4, 7, 12, 16, 19],   // A       I
-            [4, 7, 11, 16, 19, 23],  // C♯m     iii (Am)
-            [0, 4, 7, 12, 16, 19],   // A       I
-            [3, 8, 12, 15, 20, 24],  // F       the Neapolitan (D♭)
-            [2, 7, 11, 14, 19, 23],  // E       V
-            [0, 4, 7, 12, 16, 19],   // A       I
-            [0, 4, 7, 10, 12, 16],   // A7      the middle section: F7, V7 of B♭
-            [2, 7, 10, 14, 19, 22],  // Em      ii  (Cm)
-            [0, 4, 7, 12, 16, 19],   // A       I
-            [1, 5, 8, 13, 17, 20],   // B♭      the deceptive turn (G♭)
-            [3, 6, 11, 15, 18, 23],  // G♯      the written key of E major
-            [4, 8, 11, 16, 20, 23],  // C♯      the long dominant (A, V of D)
-            [2, 7, 11, 14, 19, 23],  // E       V of the home key, the hinge back
-            [0, 4, 7, 12, 16, 19],   // A       the return
-            [2, 6, 9, 14, 18, 21],   // B       V/V
-            [2, 7, 11, 14, 19, 23],  // E       V
-            [0, 4, 7, 12, 16, 19],   // A       I
-            [5, 8, 12, 16, 17, 20],  // DmM7    the climax colour (B♭mM7)
-            [6, 9, 12, 16, 18, 21],  // D♯ø7    (Bø7)
-            [0, 4, 7, 12, 16, 19],   // A       the final tonic
-        ],
-        // 7 Stravinsky: the Augurs of Spring chord from The Rite of Spring (1913 edition),
+        // 5 Stravinsky: the Augurs of Spring chord from The Rite of Spring (1913 edition),
         // F♭ major under E♭7, here A major under A♭7 as the strings voice it, with the first
         // page's separations into single chords. The chord is verified across analyses;
         // the order of the interruptions is inferred. US public domain; elsewhere until 2042
@@ -312,7 +264,21 @@ final class ChimePhysics {
             [-1, 3, 6, 9],           // A♭7
             [0, 4, 7, 11, 12, 15, 18, 21], // the Augurs chord again
         ],
-        // 8 Gershwin: "rhythm changes", the changes of Gershwin's I Got Rhythm (1930, in the
+        // 6 Boulanger: Lili Boulanger, Clairières dans le ciel (1914), the first song, Elle était
+        // descendue au bas de la prairie: its opening eight bars, one harmony a bar, read off
+        // the OpenScore edition's piano part. Ninth chords stepping down by whole tones from
+        // the tonic and back. Up a fourth, so E becomes A
+        [
+            [0, 7, 12, 14, 16],         // A add9   (E add9)
+            [-2, 5, 8, 12, 14],         // G9       (D9)
+            [0, 7, 12, 14, 16],         // A add9
+            [-2, 5, 8, 12, 14],         // G9
+            [-4, 3, 6, 10, 12],         // F9       (C9)
+            [-6, 4, 8, 10, 12],         // E♭9♯11   (B♭9♯11)
+            [-5, 4, 10, 12, 14],        // A9 over E (E9 over B)
+            [-2, 5, 7, 12, 14],         // G6/9     (D6/9)
+        ],
+        // 7 Gershwin: "rhythm changes", the changes of Gershwin's I Got Rhythm (1930, in the
         // US public domain since 2026) that jazz has played ever since, in A rather than B♭.
         // The A section, then the bridge's chain of dominants III7 VI7 II7 V7
         [
@@ -337,7 +303,7 @@ final class ChimePhysics {
             [2, 6, 9, 12, 14, 18],   // B7
             [2, 5, 7, 11, 14, 17],   // E7
         ],
-        // 9 Coltrane: Giant Steps (1960), the sixteen bars, with their two chords to a
+        // 8 Coltrane: Giant Steps (1960), the sixteen bars, with their two chords to a
         // bar as separate changes: three keys a major third apart, each reached by its
         // dominant, then ii–V–I into each. Down a whole tone from B, so A is the first key
         [
@@ -368,7 +334,56 @@ final class ChimePhysics {
             [2, 5, 9, 12, 14, 17],     // Bm7     (C#m7)
             [-5, -1, 2, 5, 7, 11],     // E7      (F#7)
         ],
-        // 10 Wilson: God Only Knows (Brian Wilson and Tony Asher, 1966), intro, verse and
+        // 9 Jobim: Corcovado (Antônio Carlos Jobim, 1960), the whole chorus, A B A C, from a
+        // published chart of the changes: the minor sixth that opens it, the diminished chords
+        // that slide the bass down by half steps, the turnarounds home. Down a minor third, so
+        // its C major is A
+        [
+            [-3, 0, 4, 6, 9],           // F♯m6
+            [-4, -1, 2, 5, 8],          // F°7
+            [-5, -2, 2, 5, 7, 10],      // Em7
+            [0, 4, 7, 10, 12, 16],      // A7
+            [-7, -4, -1, 2, 5],         // D°7
+            [-7, -3, 0, 4, 5, 9],       // Dmaj7
+            [-7, -4, 0, 3, 5, 8],       // Dm7
+            [-2, 2, 5, 8, 10, 14],      // G7
+            [4, 7, 11, 14, 16, 19],     // C♯m7
+            [-3, 1, 7, 13, 17],         // F♯7♭13
+            [2, 6, 9, 12, 14, 18],      // B7
+            [2, 5, 9, 12, 14, 17],      // Bm7
+            [-4, -1, 2, 5, 8],          // F°7
+            [-3, 0, 4, 6, 9],           // F♯m6
+            [-4, -1, 2, 5, 8],          // F°7
+            [-5, -2, 2, 5, 7, 10],      // Em7
+            [0, 4, 7, 10, 12, 16],      // A7
+            [-7, -4, -1, 2, 5],         // D°7
+            [-7, -3, 0, 4, 5, 9],       // Dmaj7
+            [-7, -4, 0, 3, 5, 8],       // Dm7
+            [-2, 2, 8, 14, 16],         // G7♯11
+            [4, 7, 11, 14, 16, 19],     // C♯m7
+            [-3, 0, 4, 7, 9, 12],       // F♯m7
+            [2, 5, 9, 12, 14, 17],      // Bm7
+            [-5, -1, 2, 5, 7, 11],      // E7
+            [4, 7, 11, 14, 16, 19],     // C♯m7
+            [-3, 1, 7, 13, 17],         // F♯7♭13
+            [2, 5, 9, 12, 14, 17],      // Bm7
+            [-5, -1, 2, 5, 7, 11],      // E7
+            [0, 4, 7, 9, 12, 16],       // A6
+        ],
+        // 10 Hancock: Maiden Voyage (Herbie Hancock, 1965), A A B A, four bars a chord, from a
+        // published chart: suspended ninths with no third to resolve, and one minor ninth in
+        // the bridge. Up a fifth, so its D is A
+        [
+            [0, 7, 10, 14, 17],         // A9sus
+            [3, 10, 13, 17, 20],        // C9sus
+            [0, 7, 10, 14, 17],         // A9sus
+            [3, 10, 13, 17, 20],        // C9sus
+            [1, 8, 11, 15, 18],         // B♭9sus
+            [-1, 6, 9, 13, 14],         // G♯m9
+            [0, 7, 10, 14, 17],         // A9sus
+            [3, 10, 13, 17, 20],        // C9sus
+        ],
+        // 11 Wilson: God Only Knows (Brian Wilson and Tony Asher, 1966), intro, verse and
         // chorus with every chord over the bass note the band plays; the inversions are
         // the point. Up a fourth so the verse's tonic is A. Reduction inferred from a
         // published analysis; charts differ on verse chords 4, 6 and 8
@@ -390,7 +405,38 @@ final class ChimePhysics {
             [2, 5, 9, 12, 14],         // Bm7         (F#m7)
             [0, 4, 7, 12, 16],         // A           (E)
         ],
-        // 11 Cologne: Keith Jarrett, The Köln Concert (1975), Part I. The first twelve
+        // 12 Mitchell: Both Sides, Now (Joni Mitchell, written 1966), a verse and the chorus as
+        // the song is commonly charted, in plain triads. Not read from a score, and the least
+        // certain set here: Mitchell's own guitar, in an open tuning, lets the open strings
+        // ring through these chords, which the charts do not show. Down a fourth from D
+        [
+            [0, 4, 7, 12, 16],          // A
+            [2, 5, 9, 14, 17],          // Bm
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [4, 7, 11, 16, 19],         // C♯m
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [-7, -3, 0, 5, 9],          // D
+            [2, 5, 9, 14, 17],          // Bm
+            [-5, -1, 2, 7, 11],         // E
+            [2, 5, 9, 14, 17],          // Bm
+            [-5, -1, 2, 7, 11],         // E
+            [0, 4, 7, 12, 16],          // A
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [4, 7, 11, 16, 19],         // C♯m
+            [-7, -3, 0, 5, 9],          // D
+            [0, 4, 7, 12, 16],          // A
+            [-7, -3, 0, 5, 9],          // D
+            [-5, -1, 2, 7, 11],         // E
+            [0, 4, 7, 12, 16],          // A
+        ],
+        // 13 Jarrett: Keith Jarrett, The Köln Concert (1975), Part I. The first twelve
         // minutes vamp on these two chords; the last six sit on A major
         [
             [0, 3, 7, 10, 12],         // Am7, the vamp
@@ -398,6 +444,19 @@ final class ChimePhysics {
             [0, 3, 7, 10, 12],         // Am7
             [-2, 2, 5, 10, 14],        // G
             [0, 4, 7, 12, 16],         // A, the closing theme
+        ],
+        // 14 Sakamoto: Merry Christmas Mr. Lawrence (Ryuichi Sakamoto, 1983), the main theme's
+        // two phrases: IV, V, iii, vi, then IV, V, vi. The first two chords and the minor
+        // close are from a published analysis; the third chord follows the common charts,
+        // which differ on it. Down a semitone, so B♭ minor is A minor
+        [
+            [-4, 0, 3, 7, 8, 12],       // Fmaj7
+            [-2, 2, 5, 7, 10, 14],      // G6
+            [-5, -2, 2, 5, 7, 10],      // Em7
+            [0, 3, 7, 10, 12, 15],      // Am7
+            [-4, 0, 3, 7, 8, 12],       // Fmaj7
+            [-2, 2, 5, 10, 14],         // G
+            [0, 3, 7, 12, 15],          // Am
         ],
     ]
     static let gustRise = 0.03      // per tick, the gust's climb toward the finger's level (about 0.3 s)

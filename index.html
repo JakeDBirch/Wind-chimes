@@ -119,17 +119,17 @@ html:not([data-theme="dark"]) #theme-btn .moon { display: block; }
 #keys.open { transform: none; }
 .keybed { position: relative; height: 104px; }
 /* The progression pads, in the keyboard's place while the Chord Seq scale is on: one
-   pad a progression, three rows of four, the chosen one lit like a chosen note. */
-#pads { position: fixed; left: 0; right: 0; top: 0; height: calc(176px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 0; background: linear-gradient(to bottom, var(--keys-fade), transparent); transform: translateY(-110%); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
+   pad a progression, four rows of four with the last place empty, the chosen one lit like a chosen note. */
+#pads { position: fixed; left: 0; right: 0; top: 0; height: calc(212px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 0; background: linear-gradient(to bottom, var(--keys-fade), transparent); transform: translateY(-110%); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
 #pads.open { transform: none; }
 /* Under the pads: how fast the harmony changes, and whether the chords come shuffled */
 .padrow { display: flex; align-items: center; gap: 10px; height: 34px; margin-top: 8px; }
 .padrow .padlabel { font-size: 14px; font-weight: 700; color: var(--key-text); }
 .padrow .dslider { flex: 1; width: auto; min-width: 0; margin: 0; }
 .padrow .pad { height: 32px; padding: 0 12px; flex: none; }
-html.pads-open .hud { top: calc(228px + env(safe-area-inset-top)); }
-html.pads-open .hud.sub { top: calc(266px + env(safe-area-inset-top)); }
-.padbed { height: 104px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; }
+html.pads-open .hud { top: calc(264px + env(safe-area-inset-top)); }
+html.pads-open .hud.sub { top: calc(302px + env(safe-area-inset-top)); }
+.padbed { height: 140px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 5px; }
 .pad { border-radius: 10px; border: 1.5px solid var(--key-border); background: var(--key-bg); color: var(--key-text); font-family: inherit; font-weight: 700; font-size: 14px; outline: none; padding: 0 2px; min-width: 0; white-space: nowrap; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
 /* Both tuck away when left alone. This caret at the top edge pulls them down: drag it
    down to bring them out, and it rides their lower edge, turned over, to push them back. */
@@ -865,8 +865,8 @@ SHOP.forEach(function(c) { shop[c.key] = 100; });
 // fast), which progression, and whether the chords come in turn or shuffled.
 var CHORD_SECONDS = 20;
 function chordSeconds() { return CHORD_SECONDS / Math.pow(3, (chords.speed - 100) / 100); }
-var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Rimsky-Korsakov', 'Debussy', 'Mahler', 'Stravinsky', 'Gershwin', 'Coltrane', 'Wilson', 'Jarrett'];
-var PAD_NAMES = { 'Rimsky-Korsakov': 'Rimsky' }; // what fits on a pad
+var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Debussy', 'Stravinsky', 'Boulanger', 'Gershwin', 'Coltrane', 'Jobim', 'Hancock', 'Wilson', 'Mitchell', 'Jarrett', 'Sakamoto'];
+var PAD_NAMES = {}; // a shorter name for a pad, where the full one will not fit
 var chords = { speed: 100, set: 0, shuffle: false };
 
 function loadShop() {
