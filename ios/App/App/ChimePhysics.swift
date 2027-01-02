@@ -181,7 +181,21 @@ final class ChimePhysics {
             [-5, -1, 2, 7, 11],      // E
             [0, 3, 7, 12, 15],       // Am
         ],
-        // 1 Bach: the C minor Prelude, WTC I (1722), BWV 847, one harmony a bar from the
+        // 1 Pachelbel: the Canon in D (around 1680), the eight chords over its ground bass,
+        // two to a bar, which never change: I V vi iii IV I IV V. Down a fourth so A is
+        // the tonic. The bass falls a fourth and rises a step, three times over; its
+        // sixth note, the low tonic, is taken an octave up here
+        [
+            [0, 4, 7, 12, 16],       // A    (D)
+            [-5, -1, 2, 7, 11],      // E    (A)
+            [-3, 0, 4, 9, 12],       // F♯m  (Bm)
+            [-8, -5, -1, 4, 8],      // C♯m  (F♯m)
+            [-7, -3, 0, 5, 9],       // D    (G)
+            [0, 4, 7, 12, 16],       // A    (D)
+            [-7, -3, 0, 5, 9],       // D    (G)
+            [-5, -1, 2, 7, 11],      // E    (A)
+        ],
+        // 2 Bach: the C minor Prelude, WTC I (1722), BWV 847, one harmony a bar from the
         // Bach-Gesellschaft text, read off the score. Down a minor third so A is the
         // tonic: the tonic pedal, the walk to the relative major, the chain of diminished
         // sevenths onto the dominant pedal, the Presto and Adagio, the Picardy third
@@ -226,18 +240,18 @@ final class ChimePhysics {
             [0, 5, 8, 12, 17],         // Dm/A        (Fm/C), bar 38
             [0, 4, 7, 12, 16],         // A           (C), bar 38, the Picardy third
         ],
-        // 2 Wagner: the Tristan chord that opens Wagner's Prelude (1859), F–B–D♯–G♯, and its
+        // 3 Wagner: the Tristan chord that opens Wagner's Prelude (1859), F–B–D♯–G♯, and its
         // resolution onto E7
         [
             [8, 14, 18, 23],         // the Tristan chord: F B D♯ G♯
             [7, 11, 14, 17],         // E7: E G♯ B D
         ],
-        // 3 Satie: Gymnopédie No. 1 (1888), the two chords it rocks between, IV⁷ and I⁷
+        // 4 Satie: Gymnopédie No. 1 (1888), the two chords it rocks between, IV⁷ and I⁷
         [
             [5, 9, 12, 16, 21, 24],  // Dmaj7
             [0, 4, 7, 11, 16, 19],   // Amaj7
         ],
-        // 4 Debussy: Prélude à l'après-midi d'un faune (1894), bars 4 to 26, the chords
+        // 5 Debussy: Prélude à l'après-midi d'un faune (1894), bars 4 to 26, the chords
         // under and between the flute's returns, each verified by two published analyses.
         // A major third up, so E becomes A
         [
@@ -252,7 +266,7 @@ final class ChimePhysics {
             [-4, 0, 3, 8, 12],       // F         (bar 21)
             [0, 4, 7, 11, 14],       // Amaj9     (bar 26)
         ],
-        // 5 Stravinsky: the Augurs of Spring chord from The Rite of Spring (1913 edition),
+        // 6 Stravinsky: the Augurs of Spring chord from The Rite of Spring (1913 edition),
         // F♭ major under E♭7, here A major under A♭7 as the strings voice it, with the first
         // page's separations into single chords. The chord is verified across analyses;
         // the order of the interruptions is inferred. US public domain; elsewhere until 2042
@@ -264,7 +278,7 @@ final class ChimePhysics {
             [-1, 3, 6, 9],           // A♭7
             [0, 4, 7, 11, 12, 15, 18, 21], // the Augurs chord again
         ],
-        // 6 Boulanger: Lili Boulanger, Clairières dans le ciel (1914), the first song, Elle était
+        // 7 Boulanger: Lili Boulanger, Clairières dans le ciel (1914), the first song, Elle était
         // descendue au bas de la prairie: its opening eight bars, one harmony a bar, read off
         // the OpenScore edition's piano part. Ninth chords stepping down by whole tones from
         // the tonic and back. Up a fourth, so E becomes A
@@ -278,7 +292,7 @@ final class ChimePhysics {
             [-5, 4, 10, 12, 14],        // A9 over E (E9 over B)
             [-2, 5, 7, 12, 14],         // G6/9     (D6/9)
         ],
-        // 7 Gershwin: "rhythm changes", the changes of Gershwin's I Got Rhythm (1930, in the
+        // 8 Gershwin: "rhythm changes", the changes of Gershwin's I Got Rhythm (1930, in the
         // US public domain since 2026) that jazz has played ever since, in A rather than B♭.
         // The A section, then the bridge's chain of dominants III7 VI7 II7 V7
         [
@@ -303,7 +317,7 @@ final class ChimePhysics {
             [2, 6, 9, 12, 14, 18],   // B7
             [2, 5, 7, 11, 14, 17],   // E7
         ],
-        // 8 Coltrane: Giant Steps (1960), the sixteen bars, with their two chords to a
+        // 9 Coltrane: Giant Steps (1960), the sixteen bars, with their two chords to a
         // bar as separate changes: three keys a major third apart, each reached by its
         // dominant, then ii–V–I into each. Down a whole tone from B, so A is the first key
         [
@@ -334,7 +348,7 @@ final class ChimePhysics {
             [2, 5, 9, 12, 14, 17],     // Bm7     (C#m7)
             [-5, -1, 2, 5, 7, 11],     // E7      (F#7)
         ],
-        // 9 Jobim: Corcovado (Antônio Carlos Jobim, 1960), the whole chorus, A B A C, from a
+        // 10 Jobim: Corcovado (Antônio Carlos Jobim, 1960), the whole chorus, A B A C, from a
         // published chart of the changes: the minor sixth that opens it, the diminished chords
         // that slide the bass down by half steps, the turnarounds home. Down a minor third, so
         // its C major is A
@@ -370,7 +384,7 @@ final class ChimePhysics {
             [-5, -1, 2, 5, 7, 11],      // E7
             [0, 4, 7, 9, 12, 16],       // A6
         ],
-        // 10 Hancock: Maiden Voyage (Herbie Hancock, 1965), A A B A, four bars a chord, from a
+        // 11 Hancock: Maiden Voyage (Herbie Hancock, 1965), A A B A, four bars a chord, from a
         // published chart: suspended ninths with no third to resolve, and one minor ninth in
         // the bridge. Up a fifth, so its D is A
         [
@@ -383,7 +397,7 @@ final class ChimePhysics {
             [0, 7, 10, 14, 17],         // A9sus
             [3, 10, 13, 17, 20],        // C9sus
         ],
-        // 11 Wilson: God Only Knows (Brian Wilson and Tony Asher, 1966), intro, verse and
+        // 12 Wilson: God Only Knows (Brian Wilson and Tony Asher, 1966), intro, verse and
         // chorus with every chord over the bass note the band plays; the inversions are
         // the point. Up a fourth so the verse's tonic is A. Reduction inferred from a
         // published analysis; charts differ on verse chords 4, 6 and 8
@@ -405,7 +419,7 @@ final class ChimePhysics {
             [2, 5, 9, 12, 14],         // Bm7         (F#m7)
             [0, 4, 7, 12, 16],         // A           (E)
         ],
-        // 12 Mitchell: Both Sides, Now (Joni Mitchell, written 1966), a verse and the chorus as
+        // 13 Mitchell: Both Sides, Now (Joni Mitchell, written 1966), a verse and the chorus as
         // the song is commonly charted, in plain triads. Not read from a score, and the least
         // certain set here: Mitchell's own guitar, in an open tuning, lets the open strings
         // ring through these chords, which the charts do not show. Down a fourth from D
@@ -436,7 +450,7 @@ final class ChimePhysics {
             [-5, -1, 2, 7, 11],         // E
             [0, 4, 7, 12, 16],          // A
         ],
-        // 13 Jarrett: Keith Jarrett, The Köln Concert (1975), Part I. The first twelve
+        // 14 Jarrett: Keith Jarrett, The Köln Concert (1975), Part I. The first twelve
         // minutes vamp on these two chords; the last six sit on A major
         [
             [0, 3, 7, 10, 12],         // Am7, the vamp
@@ -445,7 +459,7 @@ final class ChimePhysics {
             [-2, 2, 5, 10, 14],        // G
             [0, 4, 7, 12, 16],         // A, the closing theme
         ],
-        // 14 Sakamoto: Merry Christmas Mr. Lawrence (Ryuichi Sakamoto, 1983), the main theme's
+        // 15 Sakamoto: Merry Christmas Mr. Lawrence (Ryuichi Sakamoto, 1983), the main theme's
         // two phrases: IV, V, iii, vi, then IV, V, vi. The first two chords and the minor
         // close are from a published analysis; the third chord follows the common charts,
         // which differ on it. Down a semitone, so B♭ minor is A minor
