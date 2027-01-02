@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Reference physical model of a struck wind-chime tube.
 
-Offline, no real-time constraints. It exists so the phone's modal synth has a
-measured target to be fitted against, in place of a recording we don't have.
+Offline, no real-time constraints. It was the target the phone's synth was fitted to
+before there were recordings of real chimes; the voice now follows those (see README.md
+here), and this stays for the questions recordings can't answer.
 
 The tube is a free-free Timoshenko beam (finite elements, so the mode shapes are
 real and the higher modes drift below the simple 1 : 2.76 : 5.40 series as a real
