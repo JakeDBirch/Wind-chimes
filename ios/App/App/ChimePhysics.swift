@@ -240,16 +240,73 @@ final class ChimePhysics {
             [0, 5, 8, 12, 17],         // Dm/A        (Fm/C), bar 38
             [0, 4, 7, 12, 16],         // A           (C), bar 38, the Picardy third
         ],
-        // 3 Wagner: the Tristan chord that opens Wagner's Prelude (1859), F–B–D♯–G♯, and its
-        // resolution onto E7
+        // 3 Wagner: the Prelude to Tristan und Isolde (1859), bars 1 to 17, from the notes
+        // of the Ricordi piano score. Already in A minor, so not transposed. The Tristan
+        // chord and the dominant seventh it slides onto, three times, each a step higher;
+        // then the dominant again, and the cadence that lands on F instead of A
         [
-            [8, 14, 18, 23],         // the Tristan chord: F B D♯ G♯
-            [7, 11, 14, 17],         // E7: E G♯ B D
+            [-4, 2, 6, 11],           // the Tristan chord: F B D♯ G♯, bar 2
+            [-5, -1, 5, 14],          // E7, bar 3
+            [-1, 5, 9, 14],           // the same a minor third up: A♭ D F♯ B, bar 6
+            [-2, 2, 8, 17],           // G7, bar 7
+            [3, 8, 11, 17],           // the third time: C F A♭ D, bar 10 (and 12, an octave up)
+            [2, 6, 12, 21],           // B7, bar 11 (and 13)
+            [-5, 2, 5, 11],           // E7, bar 16
+            [-4, 0, 3, 12],           // F, bar 17, the deceptive cadence
         ],
-        // 4 Satie: Gymnopédie No. 1 (1888), the two chords it rocks between, IV⁷ and I⁷
+        // 4 Satie: Gymnopédie No. 1 (1888), the whole piece, both halves, from the Dover
+        // text. Down a fourth so D becomes A. The two major sevenths it rocks between,
+        // the minor chords that follow, the long pedal, and the two endings: the first
+        // half closes in the major, the second in the minor
         [
-            [5, 9, 12, 16, 21, 24],  // Dmaj7
-            [0, 4, 7, 11, 16, 19],   // Amaj7
+            [5, 9, 12, 16, 21, 24],   // Dmaj7    (Gmaj7), bars 1 to 16, with the next
+            [0, 4, 7, 11, 16, 19],    // Amaj7    (Dmaj7)
+            [4, 7, 11, 16, 19],       // C♯m      (F♯m), bar 17
+            [-3, 0, 4, 9, 12],        // F♯m      (Bm), bar 18
+            [2, 5, 9, 14, 17],        // Bm       (Em), bar 19
+            [2, 5, 9, 12, 14],        // Bm7      (Em7), bar 20
+            [0, 3, 7, 12, 14],        // Am(add9) (Dm), bar 21
+            [-5, -2, 2, 7, 10],       // Em       (Am), bar 22
+            [0, 2, 5, 9, 14],         // Bm7/A    (Em7/D), bars 23 and 24, the pedal from here
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 25
+            [0, 4, 7, 10, 16],        // A7       (D7), bar 26
+            [0, 3, 7, 10, 15],        // Am7      (Dm7), bar 27
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 28
+            [0, 2, 5, 9, 14],         // Bm7/A    (Em7/D), bar 29
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 30
+            [0, 4, 7, 10, 16],        // A7       (D7), bar 31
+            [2, 5, 9, 14, 17],        // Bm       (Em), bar 32, the first ending
+            [4, 7, 11, 16, 19],       // C♯m      (F♯m), bar 33
+            [-3, 0, 4, 9, 12],        // F♯m      (Bm), bar 34
+            [2, 7, 11, 14, 19],       // E/B      (A/E), bar 35
+            [2, 4, 7, 11, 16],        // C♯m/B    (F♯m/E), bar 36
+            [2, 5, 9, 12, 14],        // Bm7      (Em7), bar 37
+            [-5, -2, 2, 5, 10],       // Em7      (Am7), bar 38
+            [0, 4, 7, 12, 16],        // A        (D), bar 39
+            [5, 9, 12, 16, 21, 24],   // Dmaj7    (Gmaj7), bars 1 to 16, with the next
+            [0, 4, 7, 11, 16, 19],    // Amaj7    (Dmaj7)
+            [4, 7, 11, 16, 19],       // C♯m      (F♯m), bar 17
+            [-3, 0, 4, 9, 12],        // F♯m      (Bm), bar 18
+            [2, 5, 9, 14, 17],        // Bm       (Em), bar 19
+            [2, 5, 9, 12, 14],        // Bm7      (Em7), bar 20
+            [0, 3, 7, 12, 14],        // Am(add9) (Dm), bar 21
+            [-5, -2, 2, 7, 10],       // Em       (Am), bar 22
+            [0, 2, 5, 9, 14],         // Bm7/A    (Em7/D), bars 23 and 24, the pedal from here
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 25
+            [0, 4, 7, 10, 16],        // A7       (D7), bar 26
+            [0, 3, 7, 10, 15],        // Am7      (Dm7), bar 27
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 28
+            [0, 2, 5, 9, 14],         // Bm7/A    (Em7/D), bar 29
+            [0, 7, 10, 14, 19],       // Em/A     (Am/D), bar 30
+            [0, 4, 7, 10, 16],        // A7       (D7), bar 31
+            [2, 5, 9, 14, 17],        // Bm       (Em), bar 32, the second ending
+            [2, 7, 12, 15, 19],       // Am/B     (Dm/E), bar 33
+            [2, 7, 10, 15, 19],       // C/B      (F/E), bar 34
+            [2, 7, 10, 14, 19],       // Em/B     (Am/E), bar 35
+            [2, 7, 10, 15, 19],       // C/B      (F/E), bar 36
+            [2, 5, 9, 12, 14],        // Bm7      (Em7), bar 37
+            [-5, -2, 2, 5, 10],       // Em7      (Am7), bar 38
+            [0, 3, 7, 12, 15],        // Am       (Dm), bar 39, the close in the minor
         ],
         // 5 Debussy: Prélude à l'après-midi d'un faune (1894), bars 4 to 26, the chords
         // under and between the flute's returns, each verified by two published analyses.
