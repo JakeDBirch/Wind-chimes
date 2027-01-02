@@ -202,7 +202,7 @@ final class SynthVoice {
 
     private var time = 0.0
     private var phase = 0.0
-    private var samplePos = 0.0
+    var samplePos = 0.0      // where in `sample` playback is; set before the first render to start partway in
 
     /// Adds this voice into the two channels. Returns false once the voice has finished.
     func render(into outL: UnsafeMutablePointer<Float>, _ outR: UnsafeMutablePointer<Float>, frames: Int, sampleRate: Double) -> Bool {

@@ -331,6 +331,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px;
 <div id="shop">
   <div class="sheet-head"><span class="stitle"></span><button class="close" id="shop-close">✕</button></div>
   <div class="shop-note">Every control rests in the middle, where the app ships. Slide either way to taste.</div>
+  <div class="chips" id="material-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px;"></div>
   <div id="shop-controls"></div>
   <div class="shop-actions"><button class="schip" id="shop-reset">Back to the middle</button></div>
 </div>
@@ -842,9 +843,10 @@ var SHOP = [
   // They have no slider here (`hidden`): Swing is a drag from the striker, Spacing a pinch
   { key: 'swing',   engine: 'clapperDamp', name: 'Swing',   base: 0.72, inv: true, lo: 'Rigid', hi: 'Free', hidden: true, also: [{ engine: 'tubeDamp', base: 0.54 }] },
   { key: 'spacing', engine: 'clapperGap',  name: 'Spacing', base: 7.5,  lo: 'Close', hi: 'Far', hidden: true, also: [{ engine: 'gap', base: 10.5 }] },
-  // Brightness is the level of the ting, the tube's bright first instant, whose other
-  // settings (decay, bite, velocity, from-mode) are tuned and live in the engine
-  { key: 'ting', name: 'Brightness', base: 0.0006, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
+  // Brightness is the level of the ting, the tube's bright first instant: its upper
+  // modes and the noise of the contact, against the fundamental. 100 is the balance
+  // measured from recordings of real chimes
+  { key: 'ting', engine: 'brightness', name: 'Brightness', base: 1.0, voice: true, lin: true, lo: 'Mellow', hi: 'Bright', head: 'Sound' },
   // Loudness: makeup gain on the chimes ahead of a soft limiter that only touches the
   // loudest peaks. 100 is +15 dB
   { key: 'chimeLoudness', engine: 'outputGain', name: 'Loudness', base: 5.6, voice: true, lo: 'Quieter', hi: 'Louder' },
@@ -871,6 +873,12 @@ function chordSeconds() { return CHORD_SECONDS / Math.pow(3, (chords.speed - 100
 var CHORD_SETS = ['Gesualdo', 'Bach', 'Wagner', 'Satie', 'Debussy', 'Stravinsky', 'Boulanger', 'Gershwin', 'Coltrane', 'Jobim', 'Hancock', 'Wilson', 'Mitchell', 'Jarrett', 'Sakamoto'];
 var PAD_NAMES = {}; // a shorter name for a pad, where the full one will not fit
 var chords = { speed: 100, set: 0, shuffle: false };
+// What the metal chimes are made of: each a synth fitted to recordings of a real set.
+// Pure is the tuned aluminium tube, a clean note that rings for seconds; Silver a chime
+// whose upper tones come in pairs; Bright a larger tube struck high, all overtone;
+// Tinkle a small thin set that is over in a second. The engine knows them by number.
+var MATERIALS = ['Pure', 'Silver', 'Bright', 'Tinkle'];
+var material = 0;
 
 function loadShop() {
   try {
@@ -885,10 +893,12 @@ function loadShop() {
         if (si >= 0) chords.set = si;
         chords.shuffle = !!ch.shuffle;
       }
+      var mi = MATERIALS.indexOf(v.material);
+      if (mi >= 0) material = mi;
     }
   } catch (e) {}
 }
-function saveShop() { try { var v = {}; SHOP.forEach(function(c) { v[c.key] = shop[c.key]; }); v.chords = { speed: chords.speed, set: chords.set, setName: CHORD_SETS[chords.set], shuffle: chords.shuffle }; v.bases = {}; SHOP.forEach(function(c) { v.bases[c.key] = c.base; }); localStorage.setItem('pocketChimesShop', JSON.stringify(v)); } catch (e) {} }
+function saveShop() { try { var v = {}; SHOP.forEach(function(c) { v[c.key] = shop[c.key]; }); v.chords = { speed: chords.speed, set: chords.set, setName: CHORD_SETS[chords.set], shuffle: chords.shuffle }; v.material = MATERIALS[material]; v.bases = {}; SHOP.forEach(function(c) { v.bases[c.key] = c.base; }); localStorage.setItem('pocketChimesShop', JSON.stringify(v)); } catch (e) {} }
 function sendShop() {
   var values = {}, voice = {};
   SHOP.forEach(function(c) {
@@ -899,6 +909,7 @@ function sendShop() {
   values.chordSeconds = chordSeconds();
   values.chordSet = chords.set;
   values.chordShuffle = chords.shuffle ? 1 : 0;
+  voice.material = material;
   if (Engine) { Engine.setLab(values); Engine.setVoiceParams(voice); }
   saveShop();
   showShop();
@@ -931,8 +942,12 @@ function buildShop() {
     chords.shuffle = !chords.shuffle; sendShop();
     hud(chords.shuffle ? 'Shuffled' : 'In order', '', 900);
   });
+  makeChips('material-chips', MATERIALS,
+    function() { return MATERIALS[material]; },
+    function(n) { material = Math.max(0, MATERIALS.indexOf(n)); sendShop(); });
   document.getElementById('shop-reset').addEventListener('click', function() {
     SHOP.forEach(function(c) { shop[c.key] = 100; });
+    material = 0;
     sendShop(); hud('Back to the middle', '', 900);
   });
   showShop();
@@ -943,6 +958,7 @@ function showShop() {
     if (!row) return;
     row.querySelector('input').value = shop[c.key];
   });
+  document.querySelectorAll('#material-chips .schip').forEach(function(b, i) { b.classList.toggle('active', i === material); });
   document.getElementById('chord-speed').value = chords.speed;
   document.querySelectorAll('#padbed .pad').forEach(function(b, i) { b.classList.toggle('active', i === chords.set); });
   document.getElementById('chord-shuffle').classList.toggle('active', chords.shuffle);

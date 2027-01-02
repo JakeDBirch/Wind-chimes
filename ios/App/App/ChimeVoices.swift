@@ -34,18 +34,10 @@ struct SampleVoiceParams {
     var octaveGain = 0.18
     var octaveDecay = 0.45      // × the main decay
     var octaveCutoff = 0.8      // × the main cutoff
-    // Metal voice: the ting, the modes of a real tube that the four partials of the
-    // sustain don't carry, taken from the reference physical model (scripts/reference)
-    // at the strike's actual speed: their amplitude relative to the fundamental's and
-    // their decay are the model's; only the level is taste.
-    var sustain = 1.0           // × the ring time of every voice, metal and recorded (the Workshop's Ring time)
-    // The ting's defaults are where the ear put them on Nov 1
-    var ting = 0.0006           // level of the ting's tail; 1 would be the model's balance against the fundamental (the page's Brightness)
-    var tingDecay = 13.3        // × the model's decay times, for the tail of the bending modes (the wall's ovalling cluster keeps its own rate)
-    var tingFrom = 3.0          // the lowest bending mode in the ting (rounded to a whole mode): the third
-    var tingHead = 2.31         // the head: every ting mode starts this many times its tail level and sheds the excess quickly
-    var tingHeadMs = 37.8       // how quickly: the head's time to -60 dB
-    var tingVel = 0.36          // the ting's velocity exponent: 1 follows the strike linearly, 0 is the same ting at every speed, 2.2 the sustain's own steep curve
+    // Metal voice
+    var sustain = 1.0           // × the ring time of every voice, metal and recorded (the page's Ring)
+    var brightness = 1.0        // the page's Brightness: the level of the upper modes and the contact noise, 1 as fitted to the recordings
+    var material = 0.0          // which of ChimeMaterial.all the tubes are made of
 
     /// Apply any matching numeric keys from the page.
     mutating func apply(_ values: [String: Double]) {
@@ -79,103 +71,120 @@ struct SampleVoiceParams {
             case "octaveDecay": octaveDecay = value
             case "octaveCutoff": octaveCutoff = value
             case "sustain": sustain = max(0.1, value)
-            case "ting": ting = max(0, value)
-            case "tingDecay": tingDecay = max(0.05, value)
-            case "tingFrom": tingFrom = max(2, min(9, value))
-            case "tingHead": tingHead = max(0, value)
-            case "tingHeadMs": tingHeadMs = max(2, value)
-            case "tingVel": tingVel = max(0, value)
+            case "brightness": brightness = max(0, value)
+            case "material": material = value
             default: break
             }
         }
     }
 }
 
-/// Turns one strike into synth voices: a set of inharmonic partials with a
-/// velocity-dependent attack, decay and filter sweep, the metal tube sound of the
-/// original web version.
-enum ChimeVoices {
-    // Inharmonic series characteristic of hollow metal cylinders
-    static let partialRatios = [1, 2.756, 5.404, 8.933]
-    static let partialGains = [1.0, 0.55, 0.28, 0.10]
-    static let partialDecays = [1.0, 0.55, 0.30, 0.15]
-    // The same series carried on: the modes a strike excites but that are gone before the
-    // ring settles. Only the ting uses them.
-    static let tingRatios = [1, 2.756, 5.404, 8.933, 13.34, 18.64]
+/// What a set of chimes is made of: the laws that turn a tube's pitch and a strike's
+/// strength into its modes. Each is fitted to recordings of a real set (113 strikes of
+/// five sets; the method and the numbers are in scripts/reference/README.md), and
+/// scripts/reference/chime_voice.py is the same arithmetic in Python.
+struct ChimeMaterial {
+    var name: String
+    var ring = 8.5                  // the fundamental's T60 at 1565 Hz, seconds
+    var ringSlope = 1.3             // T60 ∝ pitch^-slope
+    var ringCap = 22.0              // and never longer than this
+    var upperFT = [2000.0, 1500.0, 1700.0]   // modes 2, 3 and the rest: frequency × T60
+    var tilt = -0.55                // the upper modes' level ∝ (f / pitch)^tilt
+    var upperDb = 2.0               // and this many dB on top
+    var contact = 7000.0            // the contact's corner at a full strike, Hz: above it a mode is struck 12 dB an octave weaker
+    var contactVel = 0.6            // how far the corner falls with the strike's level
+    var strike = (0.40, 0.58)       // where along the tube the clapper lands: each tube has its own place in this span
+    var strikeJitter = 0.015        // and each strike lands this far either side of it
+    var fundFloor = 0.35            // the fundamental's mode shape never counts as less than this
+    var split = (0.003, 0.006)      // the fundamental's two polarisations, as a fraction of its frequency
+    var upperSplit = (0.015, 0.021) // the upper modes'
+    var twinDb = (-28.0, -16.0)     // the second polarisation's level against the first
+    var clickDb = -14.0             // the contact noise against the fundamental at a full strike
+    var clickMs = 35.0              // its time to -60 dB
+    var clickStep = 1.0             // its playback rate: above 1 brighter
+    var level = 1.0
 
-    /// Round robin. No two strikes of a real tube are alike: the striker lands a little
-    /// higher or lower along it and a little more or less squarely, which shifts the
-    /// balance of the partials (each mode's shape has its own value at the strike point),
-    /// the brightness, the ting and the onset, and never the pitch. Six pre-rolled
-    /// strikes, each a consistent character, subtle enough that none reads as a
-    /// different tube; a tube cycles through them in a random order that never repeats
-    /// the one just played.
-    private struct Variant {
-        let partials: [Double]   // multipliers on the four partials' gains, the fundamental fixed
-        let bright: Double       // on the filter's opening
-        let ting: Double         // on the ting's level
-        let attack: Double       // on the partials' onset time
-        let decay: Double        // on the ring time
-        let twinBias: Double     // which of each partial's twin modes is the louder
-    }
-    private static let variants = [
-        Variant(partials: [1, 1.00, 1.00, 1.00], bright: 1.00, ting: 1.00, attack: 1.00, decay: 1.00, twinBias: 0.00),
-        Variant(partials: [1, 0.88, 1.12, 0.95], bright: 0.92, ting: 1.15, attack: 1.15, decay: 0.97, twinBias: 0.08),
-        Variant(partials: [1, 1.10, 0.90, 1.08], bright: 1.08, ting: 0.85, attack: 0.90, decay: 1.03, twinBias: -0.08),
-        Variant(partials: [1, 0.95, 1.05, 1.15], bright: 0.96, ting: 1.05, attack: 1.00, decay: 1.00, twinBias: 0.05),
-        Variant(partials: [1, 1.06, 0.94, 0.85], bright: 1.04, ting: 0.92, attack: 1.10, decay: 0.98, twinBias: -0.05),
-        Variant(partials: [1, 0.92, 1.08, 1.05], bright: 1.12, ting: 1.20, attack: 0.85, decay: 1.02, twinBias: 0.06),
+    static let all: [ChimeMaterial] = [
+        // The tuned aluminium sets: a near-pure fundamental that rings for seconds, under
+        // upper modes that are loud for a tenth of a second
+        ChimeMaterial(name: "Pure"),
+        // The single silver chime: its two polarisations sit a sixth apart, so every upper
+        // mode is a pair, and the pairs ring on for most of a second
+        ChimeMaterial(name: "Silver", ring: 4.0, ringSlope: 1.2, ringCap: 14.0, upperFT: [2800, 2200, 2600], tilt: -0.5, upperDb: -6,
+                      contact: 10000, strike: (0.18, 0.30), split: (0.002, 0.004), upperSplit: (0.14, 0.17), twinDb: (-8, -1),
+                      clickDb: -10, clickMs: 45, clickStep: 1.3, level: 0.8),
+        // The large tubes struck near the fundamental's node: the second and third modes
+        // carry the strike and the fundamental is the quiet hum under them
+        ChimeMaterial(name: "Bright", ring: 3.6, ringSlope: 1.0, ringCap: 12.0, upperFT: [3000, 2300, 1500], tilt: 0.4, upperDb: 0,
+                      contact: 7500, contactVel: 0.3, strike: (0.19, 0.25), strikeJitter: 0.02, fundFloor: 0.22,
+                      upperSplit: (0.004, 0.012), twinDb: (-14, -4), clickDb: -12, clickMs: 30, level: 0.55),
+        // The small thin set: tubes that are over in a second, with a rattle at the strike
+        ChimeMaterial(name: "Tinkle", ring: 2.2, ringSlope: 1.0, ringCap: 5.0, upperFT: [3000, 2000, 2200], tilt: -0.8, upperDb: 3,
+                      contact: 14000, strike: (0.22, 0.34), upperSplit: (0.004, 0.009), twinDb: (-14, -4),
+                      clickDb: 0, clickMs: 60, clickStep: 1.4, level: 0.7),
     ]
-    private static var lastVariant: [Int: Int] = [:]   // by tube pitch; touched on the engine queue only
-    private static func nextVariant(for frequency: Double) -> Variant {
-        let key = Int(frequency.rounded())
-        let n = variants.count
-        let last = lastVariant[key] ?? -1
-        let next = last < 0 ? Int.random(in: 0..<n) : (last + 1 + Int.random(in: 0..<(n - 1))) % n
-        lastVariant[key] = next
-        return variants[next]
+}
+
+/// Turns one strike into synth voices. The metal voice is modal: a real tube's sound is
+/// its bending modes, each a sine that starts at the strike and dies away at its own
+/// rate, so that is what is played, a damped sine per mode and per polarisation (a dozen
+/// at most, each four multiplies a sample), with a few milliseconds of noise for the
+/// contact itself. The fundamental rings for seconds; the modes above it are as loud or
+/// louder at the strike and gone in a fraction of a second, which is the ting.
+enum ChimeVoices {
+    // A free-free beam: each mode's frequency over the first's, and its wavenumber × length
+    static let modeRatios = [1.0, 2.7565, 5.4039, 8.9330, 13.3443, 18.6379]
+    static let modeBetas = [4.7300, 7.8532, 10.9956, 14.1372, 17.2788, 20.4204]
+    // A short, thick tube's upper modes fall flat of those ratios (shear and rotary
+    // inertia), the more the higher the mode: per Hz of pitch, as the recorded sets do
+    static let modeFlatten = [0.0, 3.3e-5, 7.0e-5, 1.35e-4, 2.2e-4, 3.2e-4]
+
+    /// Mode n (from 0) of a free-free beam at fraction `xi` of its length: rms 1 along
+    /// the tube, 2 at the ends. How hard a strike there drives the mode.
+    static func modeShape(_ n: Int, at xi: Double) -> Double {
+        let b = modeBetas[n]
+        let end = n % 2 == 0 ? 1.0 : -1.0
+        return cos(b * xi) - sin(b * xi) + exp(-b * xi) + end * exp(-b * (1 - xi))
     }
+
+    /// A fixed number in 0..<1 for a tube's pitch, so a tube is the same tube every strike
+    static func tubeHash(_ freq: Double, _ salt: Double) -> Double {
+        let x = sin(freq * 12.9898 + salt * 78.233) * 43758.5453
+        return x - floor(x)
+    }
+
+    /// The contact noise: white noise through a 2.5 kHz highpass, unit rms, at 48 kHz. A
+    /// strike plays a short stretch of it under a fast decay.
+    static let clickNoise: [Float] = {
+        var state: UInt32 = 0x9E37_79B9
+        var lp = 0.0, sum = 0.0
+        let a = exp(-2 * Double.pi * 2500 / 48000)
+        var out = [Double](repeating: 0, count: 8192)
+        for i in 0..<out.count {
+            state ^= state << 13; state ^= state >> 17; state ^= state << 5
+            let x = Double(state) / Double(UInt32.max) * 2 - 1
+            lp = lp * a + x * (1 - a)
+            out[i] = x - lp
+            sum += out[i] * out[i]
+        }
+        let norm = 1 / (sum / Double(out.count)).squareRoot()
+        return out.map { Float($0 * norm) }
+    }()
 
     static func make(for strike: ChimeStrike, sample: UserSample?, tuning t: SampleVoiceParams = SampleVoiceParams(),
                      sampleRate sr: Double) -> [SynthVoice] {
         func rand() -> Double { Double.random(in: 0..<1) }
-        let variant = nextVariant(for: strike.frequency)
 
         var voices: [SynthVoice] = []
-        // Every contact sounds as tube on tube (Oct 28): the clapper's own brighter, longer
-        // voice and its wooden-clapper ting are no longer used, so a clapper strike and a
-        // clash of neighbours differ only in speed. The lights still tell them apart.
-        let strike = ChimeStrike(frequency: strike.frequency, velocity: strike.velocity, speed: strike.speed, isClapper: false, pan: strike.pan, tube: strike.tube)
         let freq = strike.frequency
         let velNorm = min(1.0, strike.velocity)
-        let isClapper = strike.isClapper
-
-        // ── Timbre by strike type (now always the tube-on-tube one)
-        let bright = isClapper ? 0.55 : 0.30
-        let gainScale = isClapper ? 1.0 : 0.75
-        let partialRolloff = isClapper ? 1.0 : 0.55
-        let attackMult = isClapper ? 1.0 : 2.2
-        let decayMult = isClapper ? 1.0 : 0.75
-
+        // Every contact sounds as tube on tube (Oct 28): a clapper strike and a clash of
+        // neighbours differ only in speed. The lights still tell them apart.
+        let bright = 0.30
+        let gainScale = 0.75
+        let attackMult = 2.2
+        let decayMult = 0.75
         let vel = gainScale * (0.05 + pow(velNorm, 2.2) * 0.95)
-        // Ring time falls with pitch, as a metal tube's does (its losses give a roughly
-        // constant Q, so a real tube rings in proportion to 1/f). Here it's a nudge toward
-        // that: ∝ 1/f^0.6, anchored so A4 keeps the length it had, so an octave up rings
-        // a third shorter and an octave down half as long again; clamped at both ends.
-        let pitchRing = max(0.2, min(2.4, 0.867 * pow(440 / freq, 0.6)))
-        // The decay is the time to -80 dB, so a note is heard for about half of it: a soft
-        // touch at A4 rings for a few seconds, a hard strike for a dozen (Oct 26: the soft
-        // end doubled and the hard end a quarter longer, as they died too soon)
-        let baseDecay = decayMult * (2.5 + pow(velNorm, 0.7) * 30.0) * pitchRing * t.sustain
-        let velBright = bright * (0.20 + velNorm * velNorm * 0.80)
-        let startCutoffMult = (3.0 + velBright * 7.0) * variant.bright
-        // The sweep ends well above each partial: closing onto it (it used to end at 0.85×)
-        // took another dozen dB off in the note's last stretch and made the end sudden
-        let endCutoffMult = 1.8 + velBright * 0.4
-
-        // No per-strike pitch randomness: a tube struck again while ringing must land on
-        // exactly the same frequencies, or the two notes beat and read as pitch wobble
-        let pitchWobble = 1.0
         let now = 0.006
 
         // ── Recorded sound: the user's sample looped at the tube's pitch. A sample has a
@@ -238,96 +247,81 @@ enum ChimeVoices {
             return panned(voices, strike)
         }
 
-        // ── The ting: the first instant of a real strike is the tube's high modes, which the
-        // four partials below don't carry. They come from the reference physical model,
-        // looked up at this strike's pitch, approach speed and striker: each mode's
-        // amplitude relative to the fundamental's and its decay are the model's, scaled by
-        // the fundamental this voice is about to play, so the ting follows velocity the
-        // way a struck tube's does. Instant onset, no filter.
-        if t.ting > 0 {
-            // Scaled to the voice's full-strike fundamental, then by velocity on the ting's
-            // own exponent (1: linear, as a struck tube's modes scale) rather than the
-            // sustain's steep curve, which left soft strikes with no ting at all
-            let fundamentalAtFull = gainScale * 0.65
-            let scale = t.ting * fundamentalAtFull * pow(max(0.01, velNorm), t.tingVel) * variant.ting
-            let headDecay = 6.908 / (t.tingHeadMs / 1000)
-            for m in referenceTing(for: strike, from: Int(t.tingFrom.rounded())) {
-                let level = scale * m.relative
-                if level < 2e-5 { continue }
-                // Tail: the mode at its own rate, the bending modes stretched by the decay
-                // slider; the wall's ovalling cluster is not, since stretched it beats with
-                // itself for half a second and reads as a digital artefact
-                let tail = SynthVoice()
-                tail.modal = true
-                tail.startTime = now
-                tail.modalFreq = m.frequency
-                tail.modalAmp = level
-                tail.modalDecay = m.shell ? m.decay : m.decay / t.tingDecay
-                tail.stopTime = now + log(level / 2e-5) / tail.modalDecay + 0.01
-                voices.append(tail)
-                // Head: the same mode, louder by the head multiple, shed in a few tens of
-                // milliseconds, so most of the ting's energy goes at the very top
-                if t.tingHead > 0 {
-                    let head = SynthVoice()
-                    head.modal = true
-                    head.startTime = now
-                    head.modalFreq = m.frequency
-                    head.modalAmp = level * t.tingHead
-                    head.modalDecay = headDecay
-                    head.stopTime = now + log(head.modalAmp / 2e-5) / headDecay + 0.01
-                    voices.append(head)
-                }
+        // ── Metal
+        if velNorm <= 0 { return [] }
+        let m = ChimeMaterial.all[max(0, min(ChimeMaterial.all.count - 1, Int(t.material.rounded())))]
+        // The fundamental's level follows the strike on the curve the chimes were
+        // balanced with; everything else is relative to it
+        let lev = (0.05 + 0.95 * pow(velNorm, 2.2)) * pow(velNorm, 0.6)
+        let a1 = gainScale * 0.65 * lev * m.level
+        let brightness = t.brightness
+        // Where the clapper lands: a tube's own place along its length, and a little either
+        // side of it each strike. Each mode's shape has its own value there, so this is
+        // what makes no two tubes and no two strikes alike, and never moves the pitch.
+        let xi = m.strike.0 + (m.strike.1 - m.strike.0) * tubeHash(freq, 1) + (rand() * 2 - 1) * m.strikeJitter
+        // A tube is never quite round, so each mode is two, one for each way it can bend,
+        // a little apart in pitch; how much of the second a strike wakes depends on the
+        // side it comes from. Together they shimmer.
+        let twinDb = m.twinDb.0 + (m.twinDb.1 - m.twinDb.0) * tubeHash(freq, 2) + (rand() * 2 - 1) * 3
+        let twin = pow(10, twinDb / 20)
+        // The contact lasts longer the softer the strike, and a mode faster than the
+        // contact is struck weaker: 12 dB an octave above this corner
+        let fc = max(0.5 * freq, m.contact * pow(lev, m.contactVel))
+        func struck(_ f: Double) -> Double { 1 / (1 + (f / fc) * (f / fc)) }
+        let rise = max(0.0002, min(0.002, 0.6 / fc))
+        // Ring time does not depend on the strike: a soft one is only quieter
+        let t1 = t.sustain / (1 / m.ringCap + 1 / (m.ring * pow(1565 / freq, m.ringSlope)))
+        let shape1 = max(m.fundFloor, abs(modeShape(0, at: xi)))
+        let top = min(18000, 0.45 * sr)
+        let quiet = 2e-5
+
+        func mode(_ f: Double, _ amp: Double, _ t60: Double) {
+            let v = SynthVoice()
+            v.modal = true
+            v.startTime = now
+            v.modalFreq = f
+            v.modalAmp = amp
+            v.modalDecay = 6.908 / t60
+            v.modalRise = rise
+            v.stopTime = now + log(amp / quiet) / v.modalDecay + 0.01
+            voices.append(v)
+        }
+        for n in 0..<modeRatios.count {
+            let f = freq * modeRatios[n] / (1 + modeFlatten[n] * freq)
+            if f > top { break }
+            let amp: Double, t60: Double, split: Double
+            if n == 0 {
+                amp = a1
+                t60 = t1
+                split = m.split.0 + (m.split.1 - m.split.0) * tubeHash(freq, 3)
+            } else {
+                let shape = min(2.0, max(0.08, abs(modeShape(n, at: xi)))) / shape1
+                amp = a1 * shape * pow(f / freq, m.tilt) * pow(10, m.upperDb / 20) * struck(f) / struck(freq) * brightness
+                t60 = min(t1, t.sustain * m.upperFT[min(n, 3) - 1] / f)
+                split = m.upperSplit.0 + (m.upperSplit.1 - m.upperSplit.0) * tubeHash(freq, Double(3 + n))
             }
+            if amp < quiet { continue }
+            // The first polarisation sits exactly on the pitch, strike after strike, so a
+            // tube struck again while it rings never beats against itself
+            mode(f, amp, t60)
+            let f2 = f * (1 + split)
+            if amp * twin >= quiet && f2 < top { mode(f2, amp * twin, t60 * 0.9) }
         }
 
-        for i in 0..<partialRatios.count {
-            let di = Double(i)
-            let pFreq = freq * partialRatios[i] * pitchWobble
-            if pFreq > 16000 { continue }
-
-            // Higher partials only emerge on harder strikes
-            let threshold = di * 0.12
-            if velNorm < threshold { continue }
-            let partialVel = max(0, (velNorm - threshold) / (1 - threshold))
-
-            let pFreqD = pFreq
-            let pDecay = baseDecay * partialDecays[i] * variant.decay
-            let gainVar = 0.95 + rand() * 0.10
-            let pGain = vel * partialGains[i] * gainVar * variant.partials[i] * pow(partialRolloff, di) * pow(partialVel, 0.6) * 0.65
-            let attack = attackMult * (0.006 + di * (0.006 + velNorm * 0.008)) * variant.attack
-
-            // Twin modes: a real tube is never perfectly round, so each partial is a pair
-            // of modes a cent or two apart that beat slowly as the note rings. The split is
-            // fixed per tube (from its pitch), so a tube warbles the same way every strike
-            // and no two tubes warble together.
-            let split = twinModeSplit(for: freq)
-            for sign in [-0.5, 0.5] {
-                let v = SynthVoice()
-                v.startTime = now
-                v.frequency = Automation(pFreqD * pow(2, sign * split / 1200))
-
-                // Lowpass sweep from bright to dark as the note decays
-                // The sweep starts open from the first sample. It used to sit at 350 Hz (the
-                // Web Audio default) through the attack ramp and jump open as the ramp ended:
-                // a 20 dB step in under a millisecond on the upper partials, the click that
-                // made soft strikes sound like a square wavefront
-                var cutoff = Automation(pFreq * startCutoffMult)
-                cutoff.exponentialRamp(to: pFreq * endCutoffMult, at: now + attack + pDecay)
-                v.filterFrequency = cutoff
-                v.filter = Biquad(.lowpass, q: 0.5)
-
-                // Two-stage release: the ring falls to -50 dB over most of the decay, then
-                // the last stretch to silence takes its time, the way a lightly damped tube
-                // hangs on at the very end rather than snapping off
-                let peak = pGain * 0.5 * (1 + sign * 2 * variant.twinBias)
-                let knee = now + attack + pDecay * 0.7
-                v.gain.setValue(0, at: now)
-                v.gain.linearRamp(to: peak, at: now + attack)
-                v.gain.exponentialRamp(to: peak * 0.00316, at: knee)
-                v.gain.exponentialRamp(to: peak * 0.0001, at: knee + pDecay * 0.9) // half the slope
-                v.stopTime = knee + pDecay * 0.9 + 0.05
-                voices.append(v)
-            }
+        // The contact itself: a few milliseconds of noise, duller and much quieter for a
+        // soft strike
+        let click = a1 * pow(10, m.clickDb / 20) * pow(lev, 0.7) * brightness
+        if click >= quiet {
+            let v = SynthVoice()
+            let d = m.clickMs / 1000
+            v.startTime = now
+            v.sample = clickNoise
+            v.samplePos = Double(Int.random(in: 0..<2048))
+            v.sampleStep = m.clickStep * (0.7 + 0.3 * pow(lev, 0.3)) * 48000 / sr
+            v.gain.setValue(click, at: now)
+            v.gain.exponentialRamp(to: click * 0.001, at: now + d)
+            v.stopTime = now + d
+            voices.append(v)
         }
 
         return panned(voices, strike)
@@ -338,63 +332,5 @@ enum ChimeVoices {
     private static func panned(_ voices: [SynthVoice], _ strike: ChimeStrike) -> [SynthVoice] {
         for v in voices { v.pan = strike.pan; v.tube = strike.tube }
         return voices
-    }
-
-    struct TingMode { let frequency: Double; let relative: Double; let decay: Double; let shell: Bool }
-
-    /// The reference model's modes for this strike beyond the sustain's partials: the
-    /// bending modes from `from` up and the wall's ovalling modes, each with its
-    /// amplitude as a fraction of the loudest low mode's and its decay rate per second.
-    /// Interpolated in log pitch and log speed between the fitted grid points.
-    static func referenceTing(for strike: ChimeStrike, from: Int) -> [TingMode] {
-        let table = strike.isClapper ? ChimeModalTable.wood : ChimeModalTable.tube
-        let pitches = ChimeModalTable.pitches, speeds = ChimeModalTable.speeds
-        let f = strike.frequency
-        let fc = min(max(f, pitches.first!), pitches.last!)
-        var i = 0
-        while i + 2 < pitches.count && pitches[i + 1] <= fc { i += 1 }
-        let tp = log(fc / pitches[i]) / log(pitches[i + 1] / pitches[i])
-        let sc = min(max(strike.speed, speeds.first!), speeds.last!)
-        var j = 0
-        while j + 2 < speeds.count && speeds[j + 1] <= sc { j += 1 }
-        let ts = log(sc / speeds[j]) / log(speeds[j + 1] / speeds[j])
-        func amp(_ m: ChimeModalTable.Mode) -> Double {
-            exp(log(max(m.amps[j], 1e-9)) * (1 - ts) + log(max(m.amps[j + 1], 1e-9)) * ts)
-        }
-        let lo = table[i], hi = table[i + 1]
-        let loBend = lo.filter { !$0.shell }, hiBend = hi.filter { !$0.shell }
-        let loShell = lo.filter { $0.shell }, hiShell = hi.filter { $0.shell }
-        // Relative to the loudest of the model's first four modes, the ones the sustain
-        // plays (its fundamental is the loudest of its partials, so that is what the
-        // level scales). Mode 1 alone would do, except that a long tube radiates its
-        // fundamental poorly in the model and the ratio would blow up at low pitch.
-        var reference = 1e-9
-        for k in 0..<min(4, loBend.count, hiBend.count) {
-            reference = max(reference, exp(log(amp(loBend[k])) * (1 - tp) + log(amp(hiBend[k])) * tp))
-        }
-        var out: [TingMode] = []
-        func add(_ a: ChimeModalTable.Mode, _ b: ChimeModalTable.Mode) {
-            let ratio = a.ratio * (1 - tp) + b.ratio * tp
-            let zeta = max(1e-4, a.zeta * (1 - tp) + b.zeta * tp)
-            let level = exp(log(amp(a)) * (1 - tp) + log(amp(b)) * tp)
-            let mf = f * ratio
-            if mf > 16000 { return }
-            out.append(TingMode(frequency: mf, relative: level / reference, decay: zeta * 2 * .pi * mf, shell: a.shell))
-        }
-        let first = max(1, from - 1)
-        if first < min(loBend.count, hiBend.count) {
-            for k in first..<min(loBend.count, hiBend.count) { add(loBend[k], hiBend[k]) }
-        }
-        for k in 0..<min(loShell.count, hiShell.count) { add(loShell[k], hiShell[k]) }
-        return out
-    }
-
-    /// The split between a tube's two bending modes, in cents: 1 to 2.6, fixed for a given
-    /// pitch so every strike of that tube beats at the same slow rate (2 cents at A4 is a
-    /// beat every two seconds).
-    static func twinModeSplit(for freq: Double) -> Double {
-        let x = sin(freq * 12.9898) * 43758.5453
-        let frac = x - floor(x)
-        return 1.0 + 1.6 * frac
     }
 }

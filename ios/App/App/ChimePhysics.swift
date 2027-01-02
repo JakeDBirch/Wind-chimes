@@ -112,7 +112,7 @@ struct LabParams: Equatable {
 struct ChimeStrike {
     let frequency: Double
     let velocity: Double   // 0–1, the soft curve the voice's sustain uses
-    let speed: Double      // the approach speed in m/s, for the reference-fitted ting
+    let speed: Double      // the approach speed in m/s
     let isClapper: Bool
     let pan: Double        // where the tube hangs on the ring as seen on screen, -1 left to +1 right
     let tube: Int          // which tube, so its voices can follow the tube's motion as they ring

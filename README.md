@@ -22,7 +22,7 @@ Nothing on screen but the chimes, with a scatter of dust that drifts with the wi
 | **Chimes icon** (bottom right) | The chime sound panel, below |
 | **Sun / moon icon** (bottom right) | Light mode (the default) or dark mode |
 | **Wind icon** (bottom right) | Tap to turn the wind on or off (off at launch; off, the chimes settle and the engine rests). Press and hold to open the wind drawer: **Loudness** (0 is silent), **Strength** and **Constancy** sliders |
-| **Chime sound** (the chimes icon) | How the chimes sound, each a slider between two plain words with the shipped setting in the middle: **Brightness**, **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
+| **Chime sound** (the chimes icon) | How the chimes sound. First what they are made of, four synths each fitted to recordings of a real set: **Pure** (a tuned aluminium tube, a clean note that rings for seconds), **Silver** (overtones in pairs), **Bright** (a larger tube struck high, mostly overtone) and **Tinkle** (a small thin set, over in a second). Then sliders, each between two plain words with the shipped setting in the middle: **Brightness** (the ting at the strike against the note under it), **Loudness**, **Ring**, **Acoustics** (dry to open: the ground bounce, a wall or two and a short tail around the chimes) and **Motion** (still to lively: what you hear of the chimes moving as they ring, the slight Doppler of a tube swinging toward you, the set twisting on its cord and turning each tube's sound past you, the reflections sliding) |
 
 Tassels takes the audio for itself: it pauses whatever else was playing, and another app starting playback (or a call) stops the chimes. After a call they come back on their own; after music, tap the screen.
 
@@ -40,7 +40,7 @@ Every setting is saved as it changes and restored the next time the app opens.
 | --- | --- |
 | `index.html` | Controls and visualization. Sends settings to the native engine and draws its state. |
 | `ios/App/App/ChimePhysics.swift` | Pendulum physics, wind model, gusts, scales and phone-motion input |
-| `ios/App/App/ChimeVoices.swift` | Turns each strike into synth voices: inharmonic metal partials, or the recorded sample at the tube's pitch |
+| `ios/App/App/ChimeVoices.swift` | Turns each strike into synth voices: the modes of a metal tube, by laws fitted to recordings of real chimes, or the recorded sample at the tube's pitch |
 | `ios/App/App/UserSample.swift` | Prepares a mic recording for playback (trim, normalize, seamless loop, pitch estimate) and the on-disk sample bank |
 | `ios/App/App/ChimeSynth.swift` | Real-time synthesizer: envelopes, filters and mixing on the audio thread |
 | `ios/App/App/ChimeEngine.swift` | Runs it all: physics clock, CoreMotion, audio session and AVAudioEngine, interruption recovery |
@@ -48,6 +48,7 @@ Every setting is saved as it changes and restored the next time the app opens.
 | `ios/App/App/MainViewController.swift` | Registers the plugin with Capacitor |
 | `ios/App/App/Info.plist` | Background audio mode, microphone and motion usage strings, portrait-only on iPhone, light status bar, no-encryption declaration |
 | `ios/App/App/Assets.xcassets` | App icon (1024×1024, rendered from `scripts/app-icon.html`: the chimes in the light palette with one struck tube lit gold) and launch screen |
+| `scripts/reference/` | How the metal voice was fitted: the script that measures recorded strikes, the voice in Python, and what the recordings showed |
 | `capacitor.config.json` | App name, bundle ID (`com.jakedbirch.windchimes`) and web directory |
 | `.github/workflows/ios-build.yml` | Compiles the app on every push, so build errors show up early |
 | `.github/workflows/testflight.yml` | Builds, signs and uploads a build to TestFlight |
