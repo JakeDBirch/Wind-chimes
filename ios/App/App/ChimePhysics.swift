@@ -402,14 +402,19 @@ final class ChimePhysics {
             [-5, -1, 2, 7, 11],         // E
             [0, 4, 7, 12, 16],          // A
         ],
-        // 10 Jarrett: Keith Jarrett, The Köln Concert (1975), Part I. The first twelve
-        // minutes vamp on these two chords; the last six sit on A major
+        // 10 Pärt: Cantus in Memoriam Benjamin Britten (Arvo Pärt, 1977), reduced to its
+        // method rather than read off the score: the A minor triad, which never changes,
+        // and one voice falling down the A minor scale against it, note by note, until it
+        // comes to rest in the triad. Already in A minor
         [
-            [0, 3, 7, 10, 12],         // Am7, the vamp
-            [-2, 2, 5, 10, 14],        // G
-            [0, 3, 7, 10, 12],         // Am7
-            [-2, 2, 5, 10, 14],        // G
-            [0, 4, 7, 12, 16],         // A, the closing theme
+            [0, 7, 12, 15, 24],        // Am, the scale voice on A
+            [0, 7, 12, 15, 22],        // against G
+            [0, 7, 12, 15, 20],        // against F
+            [0, 7, 12, 15, 19],        // on E
+            [0, 7, 12, 15, 17],        // against D
+            [0, 3, 7, 12, 15],         // on C
+            [0, 7, 12, 14, 15],        // against B
+            [0, 3, 7, 12, 24],         // Am, at rest
         ],
         // 11 Sakamoto: Merry Christmas Mr. Lawrence (Ryuichi Sakamoto, 1983), the main theme's
         // two phrases: IV, V, iii, vi, then IV, V, vi. The first two chords and the minor
